@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>暗夜幸存者 · 永夜突围</title>
 <style>
 *{box-sizing:border-box}
@@ -203,9 +203,72 @@ header#hud{
 .endload{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px}
 .endload span{font-size:12px;background:rgba(20,30,62,.9);border:1px solid var(--c);color:#dfe8ff;border-radius:999px;padding:2px 10px}
 .hidden{display:none!important}
+
+/* ---------- 手机 / 横屏适配 ---------- */
+#rotateHint{display:none;position:fixed;inset:0;z-index:99;background:rgba(5,8,20,.97);color:#dbe4ff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:22px;font-weight:800;letter-spacing:2px;padding:24px}
+#rotateHint small{font-size:13px;font-weight:500;color:#9db0dd;letter-spacing:.5px;line-height:1.6}
+#rotateHint .rhicon{font-size:56px;display:inline-block;animation:rotPhone 1.8s ease-in-out infinite}
+@keyframes rotPhone{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+.touch-note{display:none}
+@media (pointer:coarse){
+  .touch-note{display:block}
+  .btn:hover,.modecard:hover,.charcard:hover{filter:none;transform:none}
+}
+@media (orientation:portrait) and (pointer:coarse){ #rotateHint{display:flex} }
+@media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:520px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{touch-action:manipulation;-webkit-touch-callout:none}
+  #app{width:100vw;height:100vh;height:100dvh;max-width:none;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));gap:4px;overflow:hidden}
+  header#hud{padding:3px 6px;gap:6px;border-radius:9px;flex-wrap:nowrap;overflow:hidden}
+  .brand{display:none}
+  .bars{flex:1 1 100px;min-width:80px;gap:2px}
+  .bar{height:13px}
+  .bar span{font-size:9.5px}
+  .stats{gap:3px;flex-wrap:nowrap;overflow:hidden;min-width:0}
+  .stat{font-size:11px;padding:2px 5px;border-radius:7px;gap:2px}
+  .stat b{font-size:11.5px}
+  #hMode,.stat.gold,.stat.gem{display:none}
+  .ctrl{gap:3px;flex-wrap:nowrap}
+  .ctrl .btn{padding:4px 6px;font-size:11px;border-radius:7px}
+  html:fullscreen #app{width:100vw;height:100vh;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));align-items:stretch;gap:4px}
+  html:fullscreen #app #stage{flex:1 1 auto;border-radius:10px}
+  #stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;border-radius:10px}
+  #cv{width:auto;height:auto;max-width:100%;max-height:100%;flex:0 0 auto}
+  #skillDock{right:6px;gap:6px}
+  #skillDock .btn{width:54px;height:54px;font-size:10px}
+  #loadout{bottom:6px;left:6px;gap:4px;max-width:52%}
+  .lo{width:25px;height:25px;font-size:13px;border-radius:7px}
+  #bossBar{top:6px;width:min(360px,60%)}
+  #overlay{padding:8px}
+  #overlay .menu{gap:6px}
+  .logo{font-size:26px;letter-spacing:3px}
+  .logo small{font-size:10px;letter-spacing:3px;margin-top:3px}
+  .tag{font-size:12px;line-height:1.45}
+  .newbie-notice{font-size:11px;padding:6px 9px;line-height:1.45}
+  #overlay .newbie-notice:not(.touch-note), #overlay .tips, #overlay .prepbar, #overlay .bestline{display:none}
+  .chars{gap:8px}
+  .charcard{flex:1 1 140px;padding:8px;border-radius:10px}
+  .cc-ic{width:34px;height:34px;font-size:17px;margin-bottom:3px}
+  .cc-name{font-size:14px}
+  .cc-b{font-size:11px;line-height:1.35}
+  .modecard{flex:1 1 150px;padding:6px 8px;min-height:52px}
+  .modecard small{font-size:10px}
+  .upcard{min-height:150px;padding:12px 10px 10px}
+  .upcard .uicon{font-size:28px}
+  .upcard .utitle{font-size:15px}
+  .upcard .udesc{font-size:11px}
+  .lvcards{gap:8px}
+  .btn.big{font-size:14px;padding:8px 20px}
+  .rrow{font-size:12px;gap:16px}
+  .result{padding:9px 14px;gap:5px}
+  #banner{top:12%}
+  #banner .t{font-size:clamp(22px,5vw,34px)}
+  #banner .s{font-size:12px}
+}
 </style>
 </head>
 <body>
+<div id="rotateHint"><span class="rhicon">📱</span><span>请横屏游玩</span><small>把手机横过来即可开始 · 点击此提示可尝试进入全屏并锁定横屏</small></div>
 <div id="app">
   <header id="hud">
     <div class="brand">暗夜幸存者</div>
@@ -3190,10 +3253,11 @@ function render(){
   // 虚拟摇杆
   if(state.joy && state.screen==='play'){
     ctx.save();
-    ctx.strokeStyle='rgba(160,190,255,0.45)'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(state.joy.ox,state.joy.oy,34,0,TAU); ctx.stroke();
+    const jr=IS_TOUCH?46:34, jk=IS_TOUCH?19:14;
+    ctx.strokeStyle='rgba(160,190,255,0.45)'; ctx.lineWidth=IS_TOUCH?3:2;
+    ctx.beginPath(); ctx.arc(state.joy.ox,state.joy.oy,jr,0,TAU); ctx.stroke();
     ctx.fillStyle='rgba(120,160,255,0.35)';
-    ctx.beginPath(); ctx.arc(state.joy.ox+state.joy.dx*30, state.joy.oy+state.joy.dy*30, 14, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(state.joy.ox+state.joy.dx*jr*0.88, state.joy.oy+state.joy.dy*jr*0.88, jk, 0, TAU); ctx.fill();
     ctx.restore();
   }
   // 倒计时不足最后 10 秒提示
@@ -4541,6 +4605,7 @@ function menuHTML(){
     +'<div class="chars">'+chars+'</div>'
     +'<button class="btn primary big" data-act="start">开始生存 ▶</button>'
     +'<div class="bestline">'+bestLine+endLine+'</div>'
+    +'<div class="newbie-notice touch-note"><b>手机横屏</b>在画面任意位置按住拖动即可移动（虚拟摇杆），右侧圆形按钮释放 闪步 / 半月斩 / 治疗 / 大招；升级时直接点击卡片选择。</div>'
     +'<div class="tips">'
     +'<span><b>WASD</b> / 方向键 移动</span><span><b>触屏</b> 按住拖动摇杆</span><span><b>1 1 / 2 2 / 3 3</b> 双击确认选卡（点卡片一次）</span>'
     +'<span><b>1</b> 闪步 '+DASH_DIST+' 像素</span><span><b>2</b> 雷霆半月斩</span><span><b>3</b> 治疗 +10</span>'
@@ -4652,6 +4717,19 @@ function togglePause(){
 }
 
 // ---------- 输入 ----------
+const IS_TOUCH=(window.matchMedia && matchMedia('(pointer:coarse)').matches) || (navigator.maxTouchPoints||0)>0;
+function tryMobileLandscape(){
+  try{
+    const de=document.documentElement;
+    if(screen.orientation && screen.orientation.lock){
+      const p=screen.orientation.lock('landscape'); if(p && p.catch) p.catch(()=>{});
+    }
+    if(!document.fullscreenElement && de.requestFullscreen){
+      const r=de.requestFullscreen(); if(r && r.then) r.then(()=>{ try{ if(screen.orientation && screen.orientation.lock){ const q=screen.orientation.lock('landscape'); if(q && q.catch) q.catch(()=>{}); } }catch(e){} }).catch(()=>{});
+    }
+  }catch(err){}
+}
+el('rotateHint').addEventListener('click', ()=>{ Sound.init(); tryMobileLandscape(); });
 function canvasPos(ev){
   const rect=cv.getBoundingClientRect();
   return {x:(ev.clientX-rect.left)*(W/rect.width), y:(ev.clientY-rect.top)*(H/rect.height)};
@@ -4669,7 +4747,7 @@ cv.addEventListener('pointermove', ev=>{
   const p=canvasPos(ev);
   let dx=p.x-state.joy.ox, dy=p.y-state.joy.oy;
   const d=Math.hypot(dx,dy);
-  const max=46;
+  const max=IS_TOUCH?64:46;
   if(d>max){ dx=dx/d*max; dy=dy/d*max; }
   state.joy.dx=dx/max; state.joy.dy=dy/max;
 });
@@ -4759,6 +4837,7 @@ overlayEl.addEventListener('click', ev=>{
     showOverlay(menuHTML());
     Sound.play('ui');
   }else if(act==='start'){
+    if(IS_TOUCH) tryMobileLandscape();
     startGame();
   }else if(act==='reroll'){
     rerollChoices();
