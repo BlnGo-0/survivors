@@ -206,7 +206,9 @@ header#hud{
 
 /* ---------- 手机 / 横屏适配 ---------- */
 #rotateHint{display:none;position:fixed;inset:0;z-index:99;background:rgba(5,8,20,.97);color:#dbe4ff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:22px;font-weight:800;letter-spacing:2px;padding:24px}
-#rotateHint small{font-size:13px;font-weight:500;color:#9db0dd;letter-spacing:.5px;line-height:1.6}
+#rotateHint small{font-size:13px;font-weight:500;color:#9db0dd;letter-spacing:.5px;line-height:1.6;max-width:420px}
+#rotateHint .rhbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#rotateHint .rhmsg{font-size:12px;font-weight:600;color:#ffd76a;letter-spacing:.5px;min-height:18px;max-width:420px}
 #rotateHint .rhicon{font-size:56px;display:inline-block;animation:rotPhone 1.8s ease-in-out infinite}
 @keyframes rotPhone{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 .touch-note{display:none}
@@ -214,61 +216,72 @@ header#hud{
   .touch-note{display:block}
   .btn:hover,.modecard:hover,.charcard:hover{filter:none;transform:none}
 }
-@media (orientation:portrait) and (pointer:coarse){ #rotateHint{display:flex} }
-@media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:520px){
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-  body{touch-action:manipulation;-webkit-touch-callout:none}
-  #app{width:100vw;height:100vh;height:100dvh;max-width:none;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));gap:4px;overflow:hidden}
-  header#hud{padding:3px 6px;gap:6px;border-radius:9px;flex-wrap:nowrap;overflow:hidden}
-  .brand{display:none}
-  .bars{flex:1 1 100px;min-width:80px;gap:2px}
-  .bar{height:13px}
-  .bar span{font-size:9.5px}
-  .stats{gap:3px;flex-wrap:nowrap;overflow:hidden;min-width:0}
-  .stat{font-size:11px;padding:2px 5px;border-radius:7px;gap:2px}
-  .stat b{font-size:11.5px}
-  #hMode,.stat.gold,.stat.gem{display:none}
-  .ctrl{gap:3px;flex-wrap:nowrap}
-  .ctrl .btn{padding:4px 6px;font-size:11px;border-radius:7px}
-  html:fullscreen #app{width:100vw;height:100vh;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));align-items:stretch;gap:4px}
-  html:fullscreen #app #stage{flex:1 1 auto;border-radius:10px}
-  #stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;border-radius:10px}
-  #cv{width:auto;height:auto;max-width:100%;max-height:100%;flex:0 0 auto}
-  #skillDock{right:6px;gap:6px}
-  #skillDock .btn{width:54px;height:54px;font-size:10px}
-  #loadout{bottom:6px;left:6px;gap:4px;max-width:52%}
-  .lo{width:25px;height:25px;font-size:13px;border-radius:7px}
-  #bossBar{top:6px;width:min(360px,60%)}
-  #overlay{padding:8px}
-  #overlay .menu{gap:6px}
-  .logo{font-size:26px;letter-spacing:3px}
-  .logo small{font-size:10px;letter-spacing:3px;margin-top:3px}
-  .tag{font-size:12px;line-height:1.45}
-  .newbie-notice{font-size:11px;padding:6px 9px;line-height:1.45}
-  #overlay .newbie-notice:not(.touch-note), #overlay .tips, #overlay .prepbar, #overlay .bestline{display:none}
-  .chars{gap:8px}
-  .charcard{flex:1 1 140px;padding:8px;border-radius:10px}
-  .cc-ic{width:34px;height:34px;font-size:17px;margin-bottom:3px}
-  .cc-name{font-size:14px}
-  .cc-b{font-size:11px;line-height:1.35}
-  .modecard{flex:1 1 150px;padding:6px 8px;min-height:52px}
-  .modecard small{font-size:10px}
-  .upcard{min-height:150px;padding:12px 10px 10px}
-  .upcard .uicon{font-size:28px}
-  .upcard .utitle{font-size:15px}
-  .upcard .udesc{font-size:11px}
-  .lvcards{gap:8px}
-  .btn.big{font-size:14px;padding:8px 20px}
-  .rrow{font-size:12px;gap:16px}
-  .result{padding:9px 14px;gap:5px}
-  #banner{top:12%}
-  #banner .t{font-size:clamp(22px,5vw,34px)}
-  #banner .s{font-size:12px}
+@media (orientation:portrait) and (pointer:coarse){ #rotateHint{display:flex} html.portrait-ok #rotateHint{display:none} }
+
+  html.mobile-ui, html.mobile-ui body {height:100%;overflow:hidden;overscroll-behavior:none}
+  html.mobile-ui body {touch-action:manipulation;-webkit-touch-callout:none}
+  html.mobile-ui #app {width:100vw;height:100vh;height:100dvh;max-width:none;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));gap:4px;overflow:hidden}
+  html.mobile-ui header#hud {padding:3px 6px;gap:6px;border-radius:9px;flex-wrap:nowrap;overflow:hidden}
+  html.mobile-ui .brand {display:none}
+  html.mobile-ui .bars {flex:1 1 100px;min-width:80px;gap:2px}
+  html.mobile-ui .bar {height:13px}
+  html.mobile-ui .bar span {font-size:9.5px}
+  html.mobile-ui .stats {gap:3px;flex-wrap:nowrap;overflow:hidden;min-width:0}
+  html.mobile-ui .stat {font-size:11px;padding:2px 5px;border-radius:7px;gap:2px}
+  html.mobile-ui .stat b {font-size:11.5px}
+  html.mobile-ui #hMode, html.mobile-ui .stat.gold, html.mobile-ui .stat.gem {display:none}
+  html.mobile-ui .ctrl {gap:3px;flex-wrap:nowrap}
+  html.mobile-ui .ctrl .btn {padding:4px 6px;font-size:11px;border-radius:7px}
+  html.mobile-ui:fullscreen #app {width:100vw;height:100vh;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));align-items:stretch;gap:4px}
+  html.mobile-ui:fullscreen #app #stage {flex:1 1 auto;border-radius:10px}
+  html.mobile-ui #stage {flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;border-radius:10px}
+  html.mobile-ui #cv {width:auto;height:auto;max-width:100%;max-height:100%;flex:0 0 auto}
+  html.mobile-ui #skillDock {right:6px;gap:6px}
+  html.mobile-ui #skillDock .btn {width:54px;height:54px;font-size:10px}
+  html.mobile-ui #loadout {bottom:6px;left:6px;gap:4px;max-width:52%}
+  html.mobile-ui .lo {width:25px;height:25px;font-size:13px;border-radius:7px}
+  html.mobile-ui #bossBar {top:6px;width:min(360px,60%)}
+  html.mobile-ui #overlay {padding:8px}
+  html.mobile-ui #overlay .menu {gap:6px}
+  html.mobile-ui .logo {font-size:26px;letter-spacing:3px}
+  html.mobile-ui .logo small {font-size:10px;letter-spacing:3px;margin-top:3px}
+  html.mobile-ui .tag {font-size:12px;line-height:1.45}
+  html.mobile-ui .newbie-notice {font-size:11px;padding:6px 9px;line-height:1.45}
+  html.mobile-ui #overlay .newbie-notice:not(.touch-note), html.mobile-ui #overlay .tips, html.mobile-ui #overlay .prepbar, html.mobile-ui #overlay .bestline {display:none}
+  html.mobile-ui .chars {gap:8px}
+  html.mobile-ui .charcard {flex:1 1 140px;padding:8px;border-radius:10px}
+  html.mobile-ui .cc-ic {width:34px;height:34px;font-size:17px;margin-bottom:3px}
+  html.mobile-ui .cc-name {font-size:14px}
+  html.mobile-ui .cc-b {font-size:11px;line-height:1.35}
+  html.mobile-ui .modecard {flex:1 1 150px;padding:6px 8px;min-height:52px}
+  html.mobile-ui .modecard small {font-size:10px}
+  html.mobile-ui .upcard {min-height:150px;padding:12px 10px 10px}
+  html.mobile-ui .upcard .uicon {font-size:28px}
+  html.mobile-ui .upcard .utitle {font-size:15px}
+  html.mobile-ui .upcard .udesc {font-size:11px}
+  html.mobile-ui .lvcards {gap:8px}
+  html.mobile-ui .btn.big {font-size:14px;padding:8px 20px}
+  html.mobile-ui .rrow {font-size:12px;gap:16px}
+  html.mobile-ui .result {padding:9px 14px;gap:5px}
+  html.mobile-ui #banner {top:12%}
+  html.mobile-ui #banner .t {font-size:clamp(22px,5vw,34px)}
+  html.mobile-ui #banner .s {font-size:12px}
+/* 强制横屏兜底：系统锁定竖屏 / 浏览器不支持锁定方向时，把整个界面旋转 90° 显示，用户横握手机即可 */
+html.force-landscape #rotateHint{display:none!important}
+html.force-landscape,html.force-landscape body{overflow:hidden;height:100vh;height:100dvh;width:100vw}
+html.force-landscape #app{
+  position:fixed;left:0;top:0;z-index:100;
+  width:100vh;width:100dvh;height:100vw;max-width:none;
+  transform-origin:top left;
+  transform:translateX(100vw) rotate(90deg);
+  padding:calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left)) calc(6px + env(safe-area-inset-top));
+  gap:4px;overflow:hidden;
 }
+html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
 </style>
 </head>
 <body>
-<div id="rotateHint"><span class="rhicon">📱</span><span>请横屏游玩</span><small>把手机横过来即可开始 · 点击此提示可尝试进入全屏并锁定横屏</small></div>
+<div id="rotateHint"><span class="rhicon">📱</span><span>请横屏游玩</span><small>请把手机横过来，并确认已开启系统「自动旋转 / 竖屏锁定关闭」；也可以点下方按钮尝试全屏并锁定横屏</small><div class="rhbtns"><button class="btn primary" id="rotateGo">进入全屏横屏</button><button class="btn" id="rotateSkip">仍以竖屏继续</button></div><div class="rhmsg" id="rotateMsg"></div></div>
 <div id="app">
   <header id="hud">
     <div class="brand">暗夜幸存者</div>
@@ -4718,20 +4731,92 @@ function togglePause(){
 
 // ---------- 输入 ----------
 const IS_TOUCH=(window.matchMedia && matchMedia('(pointer:coarse)').matches) || (navigator.maxTouchPoints||0)>0;
-function tryMobileLandscape(){
-  try{
-    const de=document.documentElement;
-    if(screen.orientation && screen.orientation.lock){
-      const p=screen.orientation.lock('landscape'); if(p && p.catch) p.catch(()=>{});
-    }
-    if(!document.fullscreenElement && de.requestFullscreen){
-      const r=de.requestFullscreen(); if(r && r.then) r.then(()=>{ try{ if(screen.orientation && screen.orientation.lock){ const q=screen.orientation.lock('landscape'); if(q && q.catch) q.catch(()=>{}); } }catch(e){} }).catch(()=>{});
-    }
-  }catch(err){}
+function syncMobileUI(){
+  const on=IS_TOUCH || (innerWidth>innerHeight && innerHeight<=520);
+  document.documentElement.classList.toggle('mobile-ui', on);
+  if(innerWidth>innerHeight) document.documentElement.classList.remove('force-landscape');
 }
-el('rotateHint').addEventListener('click', ()=>{ Sound.init(); tryMobileLandscape(); });
+syncMobileUI();
+function requestFullscreenSafe(){
+  const de=document.documentElement;
+  const fn=de.requestFullscreen||de.webkitRequestFullscreen||de.mozRequestFullScreen||de.msRequestFullscreen;
+  if(!fn) return Promise.reject(new Error('fullscreen unsupported'));
+  try{
+    let r;
+    if(de.requestFullscreen){ try{ r=de.requestFullscreen({navigationUI:'hide'}); }catch(e){ r=de.requestFullscreen(); } }
+    else r=fn.call(de);
+    return (r && r.then) ? r : Promise.resolve();
+  }catch(e){ return Promise.reject(e); }
+}
+function lockLandscape(){
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      const p=screen.orientation.lock('landscape');
+      if(p && p.catch) p.catch(()=>{});
+    }
+  }catch(e){}
+}
+function setRotateMsg(t){ const m=el('rotateMsg'); if(m) m.textContent=t||''; }
+function viewportPortrait(){ return innerHeight>innerWidth; }
+function enableForceLandscape(){
+  // 兜底：浏览器无法全屏/锁定横屏，或手机开了系统竖屏锁定 → 界面旋转 90°，横握手机即可游玩
+  if(!viewportPortrait()) return false;
+  document.documentElement.classList.remove('portrait-ok');
+  document.documentElement.classList.add('force-landscape');
+  return true;
+}
+let lastRotateTry=0;
+function tryMobileLandscape(fromStart){
+  if(fromStart) return;
+  const now=performance.now();
+  if(now-lastRotateTry<600) return;
+  lastRotateTry=now;
+  setRotateMsg('');
+  if(viewportPortrait() && document.documentElement.classList.contains('force-landscape')) return;
+  // 必须先单独尝试全屏：部分浏览器 screen.orientation.lock 在非全屏时会同步抛错，若与全屏放在同一 try 里会连带跳过全屏
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    lockLandscape();
+    setTimeout(()=>{ enableForceLandscape(); },500);
+    return;
+  }
+  requestFullscreenSafe().then(()=>{
+    lockLandscape();
+    // 全屏成功后再给方向锁定一点时间；若仍竖屏（系统锁定了方向），启用旋转兜底
+    setTimeout(()=>{ enableForceLandscape(); },700);
+  }).catch(()=>{
+    // 全屏不可用（如 iPhone Safari / 应用内浏览器）→ 直接启用强制横屏显示
+    lockLandscape();
+    setTimeout(()=>{ if(!enableForceLandscape()) setRotateMsg('请把手机横过来'); },80);
+  });
+}
+function onTap(node, fn){
+  if(!node) return;
+  let last=-1e9;
+  node.addEventListener('pointerdown', ev=>{
+    if(ev.pointerType==='mouse' && ev.button!==0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    last=performance.now();
+    fn(ev);
+  });
+  node.addEventListener('click', ev=>{
+    if(performance.now()-last<800) return; // 已由 pointerdown 处理
+    if(ev.detail!==0) return;               // 指针点击一律走 pointerdown（多点触控按住摇杆时浏览器不会合成 click）
+    ev.stopPropagation();
+    fn(ev);
+  });
+}
+onTap(el('rotateGo'), ()=>{ Sound.init(); tryMobileLandscape(false); });
+onTap(el('rotateSkip'), ()=>{ Sound.init(); document.documentElement.classList.add('portrait-ok'); });
+el('rotateHint').addEventListener('click', ev=>{ if(ev.detail===0) return; Sound.init(); tryMobileLandscape(false); });
+window.addEventListener('orientationchange', ()=>{ setTimeout(syncMobileUI, 120); });
+document.addEventListener('fullscreenchange', ()=>{ if(document.fullscreenElement && IS_TOUCH) lockLandscape(); });
 function canvasPos(ev){
   const rect=cv.getBoundingClientRect();
+  if(document.documentElement.classList.contains('force-landscape')){
+    // 界面整体顺时针旋转了 90°：局部 x 对应屏幕向下，局部 y 对应屏幕向左
+    const rw=Math.max(1,rect.width), rh=Math.max(1,rect.height);
+    return {x:(ev.clientY-rect.top)/rh*W, y:(rect.right-ev.clientX)/rw*H};
+  }
   return {x:(ev.clientX-rect.left)*(W/rect.width), y:(ev.clientY-rect.top)*(H/rect.height)};
 }
 cv.addEventListener('pointerdown', ev=>{
@@ -4859,18 +4944,17 @@ overlayEl.addEventListener('click', ev=>{
     finishRunWin();
   }
 });
-el('btnDash').addEventListener('click', ()=>{ castDash(); el('btnDash').blur(); });
-el('btnThunder').addEventListener('click', ()=>{ castThunder(); el('btnThunder').blur(); });
-el('btnHeal').addEventListener('click', ()=>{ castHeal(); el('btnHeal').blur(); });
-el('btnNuke').addEventListener('click', ()=>{ castNuke(); el('btnNuke').blur(); });
-el('btnPause').addEventListener('click', ()=>{ togglePause(); el('btnPause').blur(); });
-el('btnSound').addEventListener('click', ()=>{
+onTap(el('btnDash'), ()=>castDash());
+onTap(el('btnThunder'), ()=>castThunder());
+onTap(el('btnHeal'), ()=>castHeal());
+onTap(el('btnNuke'), ()=>castNuke());
+onTap(el('btnPause'), ()=>togglePause());
+onTap(el('btnSound'), ()=>{
   Sound.init(); Sound.muted=!Sound.muted; saveSettings();
   updateHUD();
   if(!Sound.muted) Sound.play('ui');
-  el('btnSound').blur();
 });
-el('btnMenu').addEventListener('click', ()=>{ el('btnMenu').blur(); toMenu(); });
+onTap(el('btnMenu'), ()=>toMenu());
 // ---------- 全屏 ----------
 function isFullscreen(){ return !!document.fullscreenElement; }
 function syncFullBtn(){
@@ -4879,7 +4963,7 @@ function syncFullBtn(){
 }
 function fitStage(){
   const app=el('app'), stage=el('stage'), hud=el('hud');
-  if(isFullscreen()){
+  if(isFullscreen() && !document.documentElement.classList.contains('mobile-ui')){
     const cs=getComputedStyle(app);
     const gap=parseFloat(cs.rowGap||cs.gap)||8;
     const aw=Math.max(320, app.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
@@ -4908,7 +4992,7 @@ function toggleFullscreen(){
     }
   }
 }
-el('btnFull').addEventListener('click', ()=>{ el('btnFull').blur(); toggleFullscreen(); });
+onTap(el('btnFull'), ()=>toggleFullscreen());
 document.addEventListener('fullscreenchange', fitStage);
 window.addEventListener('resize', fitStage);
 
