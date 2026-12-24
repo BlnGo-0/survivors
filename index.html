@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="暗夜幸存者">
+<meta name="theme-color" content="#070b18">
 <title>暗夜幸存者 · 永夜突围</title>
 <style>
 *{box-sizing:border-box}
@@ -281,7 +286,7 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
 </style>
 </head>
 <body>
-<div id="rotateHint"><span class="rhicon">📱</span><span>请横屏游玩</span><small>请把手机横过来，并确认已开启系统「自动旋转 / 竖屏锁定关闭」；也可以点下方按钮尝试全屏并锁定横屏</small><div class="rhbtns"><button class="btn primary" id="rotateGo">进入全屏横屏</button><button class="btn" id="rotateSkip">仍以竖屏继续</button></div><div class="rhmsg" id="rotateMsg"></div></div>
+<div id="rotateHint"><span class="rhicon">📱</span><span>请横屏游玩</span><small>点「全屏横屏开始」进入全屏并自动横屏；若浏览器不支持全屏，会自动把画面旋转为横屏，横握手机即可。iPhone 可点 Safari 分享 →「添加到主屏幕」，从桌面图标打开即无地址栏全屏</small><div class="rhbtns"><button class="btn primary" id="rotateGo">全屏横屏开始</button><button class="btn" id="rotateSkip">仍以竖屏继续</button></div><div class="rhmsg" id="rotateMsg"></div></div>
 <div id="app">
   <header id="hud">
     <div class="brand">暗夜幸存者</div>
@@ -4737,15 +4742,27 @@ function syncMobileUI(){
   if(innerWidth>innerHeight) document.documentElement.classList.remove('force-landscape');
 }
 syncMobileUI();
-function requestFullscreenSafe(){
-  const de=document.documentElement;
-  const fn=de.requestFullscreen||de.webkitRequestFullscreen||de.mozRequestFullScreen||de.msRequestFullscreen;
-  if(!fn) return Promise.reject(new Error('fullscreen unsupported'));
+function fsElement(){
+  return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+}
+function requestFullscreenSafe(target){
+  const elx=target||document.documentElement;
+  const std=elx.requestFullscreen||elx.webkitRequestFullscreen||elx.mozRequestFullScreen||elx.msRequestFullscreen;
+  if(!std) return Promise.reject(new Error('fullscreen unsupported'));
+  // 注意：必须在用户手势的同步调用栈里直接调用（click 事件最稳妥，部分手机浏览器不认 pointerdown）
   try{
     let r;
-    if(de.requestFullscreen){ try{ r=de.requestFullscreen({navigationUI:'hide'}); }catch(e){ r=de.requestFullscreen(); } }
-    else r=fn.call(de);
-    return (r && r.then) ? r : Promise.resolve();
+    if(elx.requestFullscreen){
+      try{ r=elx.requestFullscreen({navigationUI:'hide'}); }
+      catch(e){ r=elx.requestFullscreen(); }
+    }else{
+      r=elx.webkitRequestFullscreen?elx.webkitRequestFullscreen():std.call(elx);
+    }
+    if(r && typeof r.then==='function'){
+      return r.then(()=>{ if(!fsElement()) throw new Error('fullscreen not entered'); return true; });
+    }
+    // 老式 webkit 无 Promise 返回：下一帧确认是否真的进入全屏
+    return new Promise((res,rej)=>{ setTimeout(()=>{ fsElement()?res(true):rej(new Error('fullscreen not entered')); },120); });
   }catch(e){ return Promise.reject(e); }
 }
 function lockLandscape(){
@@ -4774,7 +4791,7 @@ function tryMobileLandscape(fromStart){
   setRotateMsg('');
   if(viewportPortrait() && document.documentElement.classList.contains('force-landscape')) return;
   // 必须先单独尝试全屏：部分浏览器 screen.orientation.lock 在非全屏时会同步抛错，若与全屏放在同一 try 里会连带跳过全屏
-  if(document.fullscreenElement || document.webkitFullscreenElement){
+  if(fsElement()){
     lockLandscape();
     setTimeout(()=>{ enableForceLandscape(); },500);
     return;
@@ -4805,11 +4822,14 @@ function onTap(node, fn){
     fn(ev);
   });
 }
-onTap(el('rotateGo'), ()=>{ Sound.init(); tryMobileLandscape(false); });
-onTap(el('rotateSkip'), ()=>{ Sound.init(); document.documentElement.classList.add('portrait-ok'); });
-el('rotateHint').addEventListener('click', ev=>{ if(ev.detail===0) return; Sound.init(); tryMobileLandscape(false); });
+// 横屏/全屏按钮必须走 click：这是所有手机浏览器都认可的“用户手势”，pointerdown 在部分浏览器里不允许 requestFullscreen
+el('rotateGo').addEventListener('click', ev=>{ ev.stopPropagation(); Sound.init(); tryMobileLandscape(false); });
+el('rotateSkip').addEventListener('click', ev=>{ ev.stopPropagation(); Sound.init(); document.documentElement.classList.add('portrait-ok'); });
+el('rotateHint').addEventListener('click', ()=>{ Sound.init(); tryMobileLandscape(false); });
 window.addEventListener('orientationchange', ()=>{ setTimeout(syncMobileUI, 120); });
-document.addEventListener('fullscreenchange', ()=>{ if(document.fullscreenElement && IS_TOUCH) lockLandscape(); });
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(t=>{
+  document.addEventListener(t, ()=>{ if(fsElement() && IS_TOUCH) lockLandscape(); });
+});
 function canvasPos(ev){
   const rect=cv.getBoundingClientRect();
   if(document.documentElement.classList.contains('force-landscape')){
@@ -4956,7 +4976,7 @@ onTap(el('btnSound'), ()=>{
 });
 onTap(el('btnMenu'), ()=>toMenu());
 // ---------- 全屏 ----------
-function isFullscreen(){ return !!document.fullscreenElement; }
+function isFullscreen(){ return !!fsElement(); }
 function syncFullBtn(){
   const b=el('btnFull'); if(!b) return;
   b.textContent=isFullscreen()?'⛶ 退出全屏':'⛶ 全屏';
@@ -4979,22 +4999,30 @@ function fitStage(){
   }
   syncFullBtn();
 }
-function toggleFullscreen(){
-  if(document.fullscreenElement){
-    if(document.exitFullscreen) document.exitFullscreen();
-  }else{
-    const de=document.documentElement;
-    if(de.requestFullscreen){
-      try{
-        const r=de.requestFullscreen();
-        if(r && r.catch) r.catch(()=>{});
-      }catch(err){}
-    }
-  }
+function exitFullscreenSafe(){
+  const ex=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
+  if(!ex) return;
+  try{ const r=ex.call(document); if(r && r.catch) r.catch(()=>{}); }catch(e){}
 }
-onTap(el('btnFull'), ()=>toggleFullscreen());
-document.addEventListener('fullscreenchange', fitStage);
-window.addEventListener('resize', fitStage);
+function toggleFullscreen(){
+  if(fsElement()){ exitFullscreenSafe(); return; }
+  requestFullscreenSafe().then(()=>{
+    if(IS_TOUCH) lockLandscape();
+    fitStage();
+  }).catch(()=>{
+    if(IS_TOUCH){
+      // 手机浏览器不支持/禁止全屏（如 iOS Safari、部分应用内浏览器）→ 至少切换到横屏铺满画面
+      if(viewportPortrait()) enableForceLandscape();
+      if(!document.documentElement.classList.contains('force-landscape') && state.player){ addFloat(state.player.x, state.player.y-34, '当前浏览器不支持全屏', '#ffd76a', 14); }
+    }
+  });
+}
+// 全屏按钮走 click 真手势（不 preventDefault）
+el('btnFull').addEventListener('click', ()=>{ el('btnFull').blur(); toggleFullscreen(); });
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(t=>{
+  document.addEventListener(t, fitStage);
+});
+window.addEventListener('resize', ()=>{ fitStage(); syncMobileUI(); });
 
 // ---------- 主循环 ----------
 let lastT=performance.now();
