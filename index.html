@@ -3,11 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="暗夜幸存者">
-<meta name="theme-color" content="#070b18">
 <title>暗夜幸存者 · 永夜突围</title>
 <style>
 *{box-sizing:border-box}
@@ -226,7 +221,7 @@ header#hud{
   html.mobile-ui, html.mobile-ui body {height:100%;overflow:hidden;overscroll-behavior:none}
   html.mobile-ui body {touch-action:manipulation;-webkit-touch-callout:none}
   html.mobile-ui #app {width:100vw;height:100vh;height:100dvh;max-width:none;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));gap:4px;overflow:hidden}
-  html.mobile-ui header#hud {padding:3px 6px;gap:6px;border-radius:9px;flex-wrap:nowrap;overflow:hidden}
+  html.mobile-ui header#hud {padding:4px 6px;gap:6px;border-radius:9px;flex-wrap:nowrap;overflow:hidden}
   html.mobile-ui .brand {display:none}
   html.mobile-ui .bars {flex:1 1 100px;min-width:80px;gap:2px}
   html.mobile-ui .bar {height:13px}
@@ -236,11 +231,12 @@ header#hud{
   html.mobile-ui .stat b {font-size:11.5px}
   html.mobile-ui #hMode, html.mobile-ui .stat.gold, html.mobile-ui .stat.gem {display:none}
   html.mobile-ui .ctrl {gap:3px;flex-wrap:nowrap}
-  html.mobile-ui .ctrl .btn {padding:4px 6px;font-size:11px;border-radius:7px}
+  html.mobile-ui .ctrl .btn {padding:5px 7px;font-size:11.5px;line-height:1.2;min-height:32px;border-radius:8px;display:inline-flex;align-items:center}
   html.mobile-ui:fullscreen #app {width:100vw;height:100vh;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));align-items:stretch;gap:4px}
   html.mobile-ui:fullscreen #app #stage {flex:1 1 auto;border-radius:10px}
   html.mobile-ui #stage {flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;border-radius:10px}
   html.mobile-ui #cv {width:auto;height:auto;max-width:100%;max-height:100%;flex:0 0 auto}
+  html.mobile-ui.wide-view #cv {width:100%;height:100%;max-width:none;max-height:none}
   html.mobile-ui #skillDock {right:6px;gap:6px}
   html.mobile-ui #skillDock .btn {width:54px;height:54px;font-size:10px}
   html.mobile-ui #loadout {bottom:6px;left:6px;gap:4px;max-width:52%}
@@ -286,7 +282,7 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
 </style>
 </head>
 <body>
-<div id="rotateHint"><span class="rhicon">📱</span><span>请横屏游玩</span><small>点「全屏横屏开始」进入全屏并自动横屏；若浏览器不支持全屏，会自动把画面旋转为横屏，横握手机即可。iPhone 可点 Safari 分享 →「添加到主屏幕」，从桌面图标打开即无地址栏全屏</small><div class="rhbtns"><button class="btn primary" id="rotateGo">全屏横屏开始</button><button class="btn" id="rotateSkip">仍以竖屏继续</button></div><div class="rhmsg" id="rotateMsg"></div></div>
+<div id="rotateHint"><span class="rhicon">📱</span><span>请横屏游玩</span><small>请把手机横过来，并确认已开启系统「自动旋转 / 竖屏锁定关闭」；也可以点下方按钮尝试全屏并锁定横屏</small><div class="rhbtns"><button class="btn primary" id="rotateGo">进入全屏横屏</button><button class="btn" id="rotateSkip">仍以竖屏继续</button></div><div class="rhmsg" id="rotateMsg"></div></div>
 <div id="app">
   <header id="hud">
     <div class="brand">暗夜幸存者</div>
@@ -336,7 +332,8 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
  * 暗夜幸存者 · 永夜突围（纯原生 Canvas + WebAudio，零依赖）
  * 大量敌人 · 自动攻击 · 升级三选一
  * ===================================================================== */
-const W=960, H=600, TAU=Math.PI*2;
+const BASE_W=960, H=600, TAU=Math.PI*2; // 基准逻辑分辨率 16:10；手游横屏时逻辑宽度 W 会按屏幕比例加宽（高度 H 不变）
+let W=BASE_W;
 const RUN_TIME=600;          // 存活 10 分钟获胜
 const AWAKEN_UNLOCK_T=480;   // 8:00 后解锁 Lv.5 满级与觉醒（武器/被动均适用）
 const MAX_ENEMIES=350;        // 敌人数量上限兜底（各模式实际以 maxEnemies / endlessMaxEnemies 为准）
@@ -373,7 +370,9 @@ const el=id=>document.getElementById(id);
 const cv=el('cv'), ctx=cv.getContext('2d');
 const overlayEl=el('overlay');
 const MAX_RENDER_PIXELS=2304000; // 内部画布像素预算（约等于 1920×1200×DPR2 上限）
-const BASE_DPR=Math.min(2, window.devicePixelRatio||1, Math.sqrt(MAX_RENDER_PIXELS/(W*H)));
+const MAX_VIEW_W=1600; // 手游宽屏逻辑宽度上限（约 21:9 以内的手机都能铺满）
+function recalcBaseDpr(){ BASE_DPR=Math.min(2, window.devicePixelRatio||1, Math.sqrt(MAX_RENDER_PIXELS/(W*H))); }
+let BASE_DPR=Math.min(2, window.devicePixelRatio||1, Math.sqrt(MAX_RENDER_PIXELS/(W*H)));
 let renderDpr=BASE_DPR, lowFx=false;
 // vsyncMs：估算的屏幕刷新间隔（60Hz≈16.7ms）；warm：开局预热剩余秒数，期间不做掉帧判定
 const perf={avgMs:16.7,bad:0,good:0,hudNext:0,vsyncMs:16.7,warm:0,bad2:0};
@@ -773,12 +772,15 @@ function buildGround(){
   }
   g.globalAlpha=1;
   try{ groundPattern=ctx.createPattern(c,'repeat'); }catch(e){ groundPattern=null; }
-  if(ctx.createRadialGradient){
-    vigGrad=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.98);
-    vigGrad.addColorStop(0,'rgba(0,0,0,0)'); vigGrad.addColorStop(1,'rgba(0,0,0,0.45)');
-    hurtGrad=ctx.createRadialGradient(W/2,H/2,H*0.25,W/2,H/2,H*0.82);
-    hurtGrad.addColorStop(0,'rgba(255,40,80,0)'); hurtGrad.addColorStop(1,'rgba(255,40,80,0.6)');
-  }
+  buildVignette();
+}
+function buildVignette(){
+  if(!ctx || !ctx.createRadialGradient){ vigGrad=null; hurtGrad=null; return; }
+  const cx=W/2, cy=H/2, R=Math.max(W,H)*0.62;
+  vigGrad=ctx.createRadialGradient(cx,cy,R*0.42,cx,cy,R);
+  vigGrad.addColorStop(0,'rgba(0,0,0,0)'); vigGrad.addColorStop(1,'rgba(0,0,0,0.45)');
+  hurtGrad=ctx.createRadialGradient(cx,cy,R*0.25,cx,cy,R*0.82);
+  hurtGrad.addColorStop(0,'rgba(255,40,80,0)'); hurtGrad.addColorStop(1,'rgba(255,40,80,0.6)');
 }
 
 function buildDust(){
@@ -904,12 +906,21 @@ function updateEscapeLane(dt){
   if(state.escapeAng>Math.PI) state.escapeAng-=TAU;
   if(state.escapeAng<-Math.PI) state.escapeAng+=TAU;
 }
+// 刷怪距中心距离：桌面 16:10 保持原圆周算法；手游宽屏改为按当前视野矩形外扩 margin，保证刚刷在屏幕外
+function halfDiag(){ return Math.sqrt((W/2)*(W/2)+(H/2)*(H/2)); }
+function offscreenDist(a, margin){
+  if(W<=BASE_W+0.5) return halfDiag()+margin;
+  const cx=Math.abs(Math.cos(a)), sy=Math.abs(Math.sin(a));
+  const tx=cx>1e-4?(W/2+margin)/cx:1e9;
+  const ty=sy>1e-4?(H/2+margin)/sy:1e9;
+  return Math.min(tx,ty);
+}
 function spawnPoint(){
   const p=state.player;
   let a=Math.random()*TAU;
   if(p.moving && Math.random()<0.35) a=Math.atan2(p.dirY,p.dirX)+(Math.random()-0.5)*1.5;
-  const d=Math.sqrt((W/2)*(W/2)+(H/2)*(H/2))+50+Math.random()*30;
-  a=avoidLaneAngle(a,d);
+  a=avoidLaneAngle(a,offscreenDist(a,50));
+  const d=offscreenDist(a,50)+Math.random()*30;
   return {x:p.x+Math.cos(a)*d, y:p.y+Math.sin(a)*d};
 }
 // ---------- 无尽阶段（10:00 进入无尽后） ----------
@@ -972,7 +983,7 @@ function endlessRingInterval(){
 // 满员时找出离玩家最远、且已经屏外的普通怪（用于回收重刷到玩家附近）
 function farOffscreenEnemy(p){
   const es=state.enemies;
-  const minD=750; // 必须明显远于正常刷怪圈（约 616~646），避免刚重刷就被反复挪动；玩家高速拉开后更快把掉队怪拉回身边
+  const minD=Math.max(750, halfDiag()+90); // 必须明显远于当前视野与正常刷怪圈，避免刚重刷就被反复挪动；宽屏按视野外接圆自动放大
   let best=null, bd=minD*minD;
   for(let i=0;i<es.length;i++){
     const e=es[i];
@@ -1097,7 +1108,7 @@ function spawnEarlyCasters(){
   // 开局约 1 分钟提前放 2 个女巫（咒术师），让玩家提前适应红色咒弹
   const p=state.player;
   for(let i=0;i<2;i++){
-    const a=Math.random()*TAU, d=Math.sqrt((W/2)*(W/2)+(H/2)*(H/2))+40;
+    const a=Math.random()*TAU, d=offscreenDist(a,40);
     const pos={x:p.x+Math.cos(a)*d, y:p.y+Math.sin(a)*d};
     state.effects.push({kind:'warn',x:pos.x,y:pos.y,r:40,life:0.9,dur:0.9,color:'#ff6bd6'});
     spawnEnemy('caster', pos);
@@ -2490,8 +2501,8 @@ function spawnPack(n){
   if(n<=0 || !p) return 0;
   let a=Math.random()*TAU;
   if(p.moving && Math.random()<0.35) a=Math.atan2(p.dirY,p.dirX)+(Math.random()-0.5)*1.1;
-  const d=Math.sqrt((W/2)*(W/2)+(H/2)*(H/2))+36+Math.random()*24;
-  a=avoidLaneAngle(a,d);
+  a=avoidLaneAngle(a,offscreenDist(a,36));
+  const d=offscreenDist(a,36)+Math.random()*24;
   const cx=p.x+Math.cos(a)*d, cy=p.y+Math.sin(a)*d;
   const tx=-Math.sin(a), ty=Math.cos(a);   // 横向展开
   const bx=Math.cos(a), by=Math.sin(a);    // 前后错开
@@ -2764,12 +2775,17 @@ function updateEnemies(dt){
   // 奇偶分批：远处普通怪隔帧更新 AI（累积时间步长保证速度不变），分离计算隔帧执行并限制邻居数
   const phase=state.aiPhase=(state.aiPhase+1)&1;
   const spdMul=endlessSpeedMul();
+  // 视野相关阈值随逻辑宽度 W 自适应（宽屏时按真实屏幕外沿计算；960 时与原常量一致）
+  const farAiD=Math.max(FAR_AI_DIST, W/2+120);
+  const farSpeedStart=Math.max(FAR_SPEED_START, W/2+80);
+  const catchStart=Math.max(CATCHUP_START, W/2+100);
+  const catchFull=Math.max(CATCHUP_FULL, W/2+480);
   for(let i=0;i<es.length;i++){
     const e=es[i];
     if(e.dead) continue;
     const dx=p.x-e.x, dy=p.y-e.y;
     const d=Math.hypot(dx,dy)||1;
-    const far=e.kind==='normal' && d>FAR_AI_DIST;
+    const far=e.kind==='normal' && d>farAiD;
     if(far){
       e.aiAcc=(e.aiAcc||0)+dt;
       if(((phase+e.uid)&1)!==0) continue;
@@ -2804,10 +2820,10 @@ function updateEnemies(dt){
     }
     const slowMul=e.slowT>0?e.slowAmt:1;
     // 视野外的怪物离玩家越远速度越快，避免远处怪物慢吞吞拖时间
-    const farBoost=1+Math.min(FAR_SPEED_GAIN, Math.max(0,(d-FAR_SPEED_START)/FAR_SPEED_RANGE)*FAR_SPEED_GAIN);
+    const farBoost=1+Math.min(FAR_SPEED_GAIN, Math.max(0,(d-farSpeedStart)/FAR_SPEED_RANGE)*FAR_SPEED_GAIN);
     let sp=e.speed*slowMul*spdMul*farBoost;
-    if(d>CATCHUP_START){
-      const cp=clamp((d-CATCHUP_START)/(CATCHUP_FULL-CATCHUP_START),0,1);
+    if(d>catchStart){
+      const cp=clamp((d-catchStart)/(catchFull-catchStart),0,1);
       const floor=e.kind==='boss'?chaseBase*(0.95+cp*0.22)*slowMul:chaseBase*(0.92+cp*0.22)*slowMul;
       sp=Math.max(sp,floor);
     }
@@ -4736,33 +4752,49 @@ function togglePause(){
 
 // ---------- 输入 ----------
 const IS_TOUCH=(window.matchMedia && matchMedia('(pointer:coarse)').matches) || (navigator.maxTouchPoints||0)>0;
+function setViewWidth(w){
+  document.documentElement.classList.toggle('wide-view', w>BASE_W);
+  if(w===W) return;
+  W=w;
+  recalcBaseDpr();
+  if(!lowFx || renderDpr>BASE_DPR) renderDpr=BASE_DPR;
+  applyRenderDpr();
+  buildVignette();
+}
+// 手游横屏：保持逻辑高度 600，按当前舞台（画布可用区域）的宽高比动态加宽逻辑宽度 W，让画面铺满手机屏幕没有左右黑边
+function updateViewWidth(){
+  let w=BASE_W;
+  if(document.documentElement.classList.contains('mobile-ui')){
+    const st=el('stage');
+    const sw=st?st.clientWidth:0, sh=st?st.clientHeight:0;
+    if(sw>0 && sh>0){
+      const cand=Math.round(H*sw/sh);
+      w=Math.max(BASE_W, Math.min(MAX_VIEW_W, cand));
+    }
+  }
+  setViewWidth(w);
+}
 function syncMobileUI(){
   const on=IS_TOUCH || (innerWidth>innerHeight && innerHeight<=520);
   document.documentElement.classList.toggle('mobile-ui', on);
   if(innerWidth>innerHeight) document.documentElement.classList.remove('force-landscape');
+  updateViewWidth();
 }
 syncMobileUI();
+// 舞台尺寸变化（HUD 高度变化、转屏、全屏、强制横屏）时重新计算宽屏逻辑宽度，保证画布比例和舞台完全一致不变形
+if(window.ResizeObserver){ try{ new ResizeObserver(()=>{ updateViewWidth(); }).observe(el('stage')); }catch(e){} }
 function fsElement(){
   return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
 }
-function requestFullscreenSafe(target){
-  const elx=target||document.documentElement;
-  const std=elx.requestFullscreen||elx.webkitRequestFullscreen||elx.mozRequestFullScreen||elx.msRequestFullscreen;
-  if(!std) return Promise.reject(new Error('fullscreen unsupported'));
-  // 注意：必须在用户手势的同步调用栈里直接调用（click 事件最稳妥，部分手机浏览器不认 pointerdown）
+function requestFullscreenSafe(){
+  const de=document.documentElement;
+  const fn=de.requestFullscreen||de.webkitRequestFullscreen||de.mozRequestFullScreen||de.msRequestFullscreen;
+  if(!fn) return Promise.reject(new Error('fullscreen unsupported'));
   try{
     let r;
-    if(elx.requestFullscreen){
-      try{ r=elx.requestFullscreen({navigationUI:'hide'}); }
-      catch(e){ r=elx.requestFullscreen(); }
-    }else{
-      r=elx.webkitRequestFullscreen?elx.webkitRequestFullscreen():std.call(elx);
-    }
-    if(r && typeof r.then==='function'){
-      return r.then(()=>{ if(!fsElement()) throw new Error('fullscreen not entered'); return true; });
-    }
-    // 老式 webkit 无 Promise 返回：下一帧确认是否真的进入全屏
-    return new Promise((res,rej)=>{ setTimeout(()=>{ fsElement()?res(true):rej(new Error('fullscreen not entered')); },120); });
+    if(de.requestFullscreen){ try{ r=de.requestFullscreen({navigationUI:'hide'}); }catch(e){ r=de.requestFullscreen(); } }
+    else r=fn.call(de);
+    return (r && r.then) ? r : Promise.resolve();
   }catch(e){ return Promise.reject(e); }
 }
 function lockLandscape(){
@@ -4780,6 +4812,7 @@ function enableForceLandscape(){
   if(!viewportPortrait()) return false;
   document.documentElement.classList.remove('portrait-ok');
   document.documentElement.classList.add('force-landscape');
+  updateViewWidth();
   return true;
 }
 let lastRotateTry=0;
@@ -4822,14 +4855,11 @@ function onTap(node, fn){
     fn(ev);
   });
 }
-// 横屏/全屏按钮必须走 click：这是所有手机浏览器都认可的“用户手势”，pointerdown 在部分浏览器里不允许 requestFullscreen
-el('rotateGo').addEventListener('click', ev=>{ ev.stopPropagation(); Sound.init(); tryMobileLandscape(false); });
-el('rotateSkip').addEventListener('click', ev=>{ ev.stopPropagation(); Sound.init(); document.documentElement.classList.add('portrait-ok'); });
-el('rotateHint').addEventListener('click', ()=>{ Sound.init(); tryMobileLandscape(false); });
-window.addEventListener('orientationchange', ()=>{ setTimeout(syncMobileUI, 120); });
-['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(t=>{
-  document.addEventListener(t, ()=>{ if(fsElement() && IS_TOUCH) lockLandscape(); });
-});
+onTap(el('rotateGo'), ()=>{ Sound.init(); tryMobileLandscape(false); });
+onTap(el('rotateSkip'), ()=>{ Sound.init(); document.documentElement.classList.add('portrait-ok'); updateViewWidth(); });
+el('rotateHint').addEventListener('click', ev=>{ if(ev.detail===0) return; Sound.init(); tryMobileLandscape(false); });
+window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ syncMobileUI(); }, 120); });
+document.addEventListener('fullscreenchange', ()=>{ if(fsElement() && IS_TOUCH) lockLandscape(); });
 function canvasPos(ev){
   const rect=cv.getBoundingClientRect();
   if(document.documentElement.classList.contains('force-landscape')){
@@ -4843,6 +4873,8 @@ cv.addEventListener('pointerdown', ev=>{
   if(state.screen!=='play') return;
   Sound.init();
   ev.preventDefault();
+  // 已有手指在控摇杆时忽略额外手指，避免第二根手指按到画面把摇杆抢走/清零
+  if(state.joy) return;
   if(cv.setPointerCapture){ try{ cv.setPointerCapture(ev.pointerId); }catch(e){} }
   const p=canvasPos(ev);
   state.joy={ox:p.x, oy:p.y, dx:0, dy:0, pid:ev.pointerId};
@@ -4925,9 +4957,7 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.hidden && state.screen==='play') togglePause();
 });
 
-overlayEl.addEventListener('click', ev=>{
-  const t=ev.target.closest('[data-act]');
-  if(!t) return;
+function handleOverlayAct(t){
   const act=t.dataset.act;
   Sound.init();
   if(act==='pick-mode'){
@@ -4963,6 +4993,32 @@ overlayEl.addEventListener('click', ev=>{
   }else if(act==='finish-win'){
     finishRunWin();
   }
+}
+// 覆盖层按钮：用 pointerdown→pointerup 轻点判定（移动距离 ≤14px），这样按住摇杆/另一根手指在屏幕上也点得动升级卡（多点触控下浏览器不会合成 click）；键盘/程序化点击仍走 click
+let ovTap=null, ovLastAct=0;
+overlayEl.addEventListener('pointerdown', ev=>{
+  const t=ev.target.closest && ev.target.closest('[data-act]');
+  if(!t || t.disabled){ ovTap=null; return; }
+  ovTap={t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, time:performance.now()};
+});
+overlayEl.addEventListener('pointermove', ev=>{
+  if(ovTap && ev.pointerId===ovTap.id && Math.hypot(ev.clientX-ovTap.x, ev.clientY-ovTap.y)>14) ovTap.moved=true;
+});
+function ovUp(ev){
+  if(!ovTap || ev.pointerId!==ovTap.id) return;
+  const t=ovTap.t, ok=!ovTap.moved && performance.now()-ovTap.time<1500;
+  ovTap=null;
+  if(!ok || !document.contains(t) || t.disabled) return;
+  ovLastAct=performance.now();
+  handleOverlayAct(t);
+}
+overlayEl.addEventListener('pointerup', ovUp);
+overlayEl.addEventListener('pointercancel', ev=>{ if(ovTap && ev.pointerId===ovTap.id) ovTap=null; });
+overlayEl.addEventListener('click', ev=>{
+  const t=ev.target.closest && ev.target.closest('[data-act]');
+  if(!t) return;
+  if(performance.now()-ovLastAct<700) return; // 已由 pointerup 触发（含多点触控场景）
+  handleOverlayAct(t);
 });
 onTap(el('btnDash'), ()=>castDash());
 onTap(el('btnThunder'), ()=>castThunder());
@@ -4997,31 +5053,32 @@ function fitStage(){
     stage.style.width=''; stage.style.height='';
     cv.style.width=''; cv.style.height='';
   }
+  updateViewWidth();
   syncFullBtn();
 }
-function exitFullscreenSafe(){
-  const ex=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
-  if(!ex) return;
-  try{ const r=ex.call(document); if(r && r.catch) r.catch(()=>{}); }catch(e){}
-}
+let fsPending=false, fsLastFail=-1e9;
 function toggleFullscreen(){
-  if(fsElement()){ exitFullscreenSafe(); return; }
+  if(fsElement()){
+    const ex=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
+    if(ex){ try{ const r=ex.call(document); if(r && r.catch) r.catch(()=>{}); }catch(e){} }
+    return;
+  }
+  if(fsPending) return;
+  fsPending=true;
   requestFullscreenSafe().then(()=>{
+    fsPending=false;
     if(IS_TOUCH) lockLandscape();
     fitStage();
   }).catch(()=>{
-    if(IS_TOUCH){
-      // 手机浏览器不支持/禁止全屏（如 iOS Safari、部分应用内浏览器）→ 至少切换到横屏铺满画面
-      if(viewportPortrait()) enableForceLandscape();
-      if(!document.documentElement.classList.contains('force-landscape') && state.player){ addFloat(state.player.x, state.player.y-34, '当前浏览器不支持全屏', '#ffd76a', 14); }
-    }
+    fsPending=false;
+    fsLastFail=performance.now();
+    if(IS_TOUCH && viewportPortrait()) enableForceLandscape();
   });
 }
-// 全屏按钮走 click 真手势（不 preventDefault）
-el('btnFull').addEventListener('click', ()=>{ el('btnFull').blur(); toggleFullscreen(); });
-['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(t=>{
-  document.addEventListener(t, fitStage);
-});
+onTap(el('btnFull'), ()=>toggleFullscreen());
+// 若 pointerdown 请求全屏被浏览器拒绝，在同一次点按随后到达的 click（独立用户手势）里重试一次
+el('btnFull').addEventListener('click', ()=>{ if(!fsElement() && !fsPending && performance.now()-fsLastFail<1000) toggleFullscreen(); });
+document.addEventListener('fullscreenchange', fitStage);
 window.addEventListener('resize', ()=>{ fitStage(); syncMobileUI(); });
 
 // ---------- 主循环 ----------
