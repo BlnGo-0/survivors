@@ -31,7 +31,7 @@
 
 双击 `index.html`（推荐 Chrome / Edge）即玩上架版（无皮肤、单文件）。图形全部 Canvas 实时绘制，音效 WebAudio 实时合成，无 CDN 外链。
 
-想体验带皮肤的版本：双击 `带皮肤版/index.html`，该文件夹自带 `assets/sprites/hd/`（`mymelody_256.png`、`kuromi_256.png`）；分享或上架带皮肤版时请把 `带皮肤版` 里的 `index.html` 和 `assets` 一起放到网站根目录；缺图时会自动回退原版小人。
+想体验带皮肤的版本：双击 `带皮肤版/indexpifu.html`，该文件夹自带 `assets/sprites/hd/`（`mymelody_256.png`、`kuromi_256.png`）；分享或上架带皮肤版时请把 `带皮肤版` 里的 `indexpifu.html` 和 `assets` 一起放到网站根目录并按要求改名；缺图时会自动回退原版小人。
 
 ## 游戏模式
 
@@ -184,7 +184,7 @@
 本项目没有构建步骤，单文件 `index.html` 可以直接通过 GitHub Pages 发布：
 
 1. 在 GitHub 新建一个公开仓库，例如 `survivors`
-2. 上架无皮肤版：把根目录的 `index.html` 放在仓库根目录即可（当前 GitHub Pages 用的就是它）。以后要上架带皮肤版：把 `带皮肤版/` 里的 `index.html` 和 `assets/` 一起复制到仓库根目录覆盖
+2. 上架无皮肤版：把根目录的 `index.html` 放在仓库根目录即可（当前 GitHub Pages 用的就是它）。以后要上架带皮肤版：把 `带皮肤版/` 里的 `indexpifu.html` 改名为 `index.html`，再和 `assets/` 一起复制到仓库根目录覆盖
 3. 打开仓库 `Settings → Pages`
 4. `Build and deployment` 选择 `Deploy from a branch`
 5. 分支选择 `main`，目录选择 `/ (root)`，点击 `Save`
@@ -198,7 +198,7 @@
 survivors/
 ├── index.html            # 【上架版】无皮肤单文件（v1.35.0，GitHub Pages 直接使用）
 ├── 带皮肤版/             # 【本地/后续上架】带角色皮肤的完整版（v1.36.0）
-│   ├── index.html
+│   ├── indexpifu.html
 │   └── assets/
 │       └── sprites/
 │           ├── hd/                 # 皮肤高清图（美乐蒂 / 库洛米 256×256 RGBA）
