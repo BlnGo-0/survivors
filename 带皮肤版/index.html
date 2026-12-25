@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>暗夜幸存者 · 永夜突围</title>
+<script>
+/* 百度统计（仅正式发布域名 blngo-0.github.io 加载；本地 file:// 与测试副本不加载、不上报） */
+window._hmt = window._hmt || [];
+(function() {
+  if (location.hostname !== 'blngo-0.github.io') return;
+  var hm = document.createElement("script");
+  hm.async = true;
+  hm.src = "https://hm.baidu.com/hm.js?465bf96f465ba1fe57cc87f6b4dcb098";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -309,9 +321,9 @@ header#hud{
 html.mobile-ui:not(.portrait-ok) #skillDock{right:0;bottom:0;top:auto;left:auto;transform:none;display:block;width:0;height:0;gap:0}
 html.mobile-ui:not(.portrait-ok) #skillDock .btn{position:absolute;margin:0;padding:2px;line-height:1.08}
 html.mobile-ui:not(.portrait-ok) #skillDock .btn:not(:disabled){opacity:.85}
-html.mobile-ui:not(.portrait-ok) #btnDash{width:60px;height:60px;right:130px;bottom:10px;font-size:10.5px}
-html.mobile-ui:not(.portrait-ok) #btnThunder{width:60px;height:60px;right:72px;bottom:70px;font-size:10px}
-html.mobile-ui:not(.portrait-ok) #btnHeal{width:60px;height:60px;right:14px;bottom:118px;font-size:10px}
+html.mobile-ui:not(.portrait-ok) #btnDash{width:60px;height:60px;right:88px;bottom:10px;font-size:10.5px}
+html.mobile-ui:not(.portrait-ok) #btnThunder{width:60px;height:60px;right:88px;bottom:84px;font-size:10px}
+html.mobile-ui:not(.portrait-ok) #btnHeal{width:60px;height:60px;right:88px;bottom:158px;font-size:10px}
 html.mobile-ui:not(.portrait-ok) #btnNuke{width:52px;height:52px;right:18px;bottom:200px;font-size:9px}
 html.force-landscape #rotateHint{display:none!important}
 html.force-landscape,html.force-landscape body{overflow:hidden;height:100vh;height:100dvh;width:100vw}
@@ -925,8 +937,54 @@ function makePlayer(charIdx){
   if(ch.mods.hp){ p.maxHp+=ch.mods.hp; p.hp=p.maxHp; }
   return p;
 }
+// ---------- 百度统计埋点（仅正式域名生效；本地/测试副本 _hmt 无 hm.js，不产生网络请求）----------
+const BAIDU_STATS_HOST='blngo-0.github.io';
+const BAIDU_STATS_ENABLED=(location.hostname===BAIDU_STATS_HOST);
+let tjRun=null;
+const tjPageT0=Date.now();
+function tjPush(action,label,value){
+  if(!BAIDU_STATS_ENABLED) return;
+  try{
+    window._hmt = window._hmt || [];
+    if(value===undefined) _hmt.push(['_trackEvent','game',action,label]);
+    else _hmt.push(['_trackEvent','game',action,label,value]);
+  }catch(e){}
+}
+function tjRunStart(){
+  const p=state.player; if(!p) return;
+  let skin='none';
+  try{ if(typeof activeSkinForChar==='function'){ const sk=activeSkinForChar(p.char.id); if(sk) skin=sk.id; } }catch(e){}
+  tjRun={t0:Date.now(), mode:state.mode, char:p.char.id, skin:skin};
+  // m=模式 c=角色 s=皮肤 t=是否触屏
+  tjPush('start','m='+tjRun.mode+';c='+tjRun.char+';s='+tjRun.skin+';t='+(IS_TOUCH?1:0));
+}
+function tjRunEnd(result){
+  if(!tjRun) return;
+  const rt=tjRun; tjRun=null;
+  const wall=Math.max(0, Math.round((Date.now()-rt.t0)/1000));
+  const tgame=Math.max(0, Math.round(state.time||0));
+  // r=结果 m=模式 c=角色 s=皮肤 d=实际耗时(秒) t=游戏内时长(秒) l=等级 k=击杀 e=是否无尽；事件数值=游戏内时长
+  const label='r='+result+';m='+rt.mode+';c='+rt.char+';s='+rt.skin+';d='+wall+';t='+tgame+';l='+(state.level||0)+';k='+(state.kills||0)+';e='+(state.endless?1:0);
+  tjPush('end',label,tgame);
+}
+let tjLeaveSent=false;
+function tjLeave(){
+  if(!BAIDU_STATS_ENABLED || tjLeaveSent) return;
+  tjLeaveSent=true;
+  const stay=Math.max(0, Math.round((Date.now()-tjPageT0)/1000));
+  // d=页面停留(秒) run=是否正在游玩 t=当前局耗时(秒)；事件数值=停留秒数
+  let label='d='+stay+';run='+(tjRun?1:0);
+  if(tjRun) label+=';t='+Math.max(0,Math.round((Date.now()-tjRun.t0)/1000));
+  tjPush('leave',label,stay);
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) tjLeave();
+  else tjLeaveSent=false;
+});
+window.addEventListener('pagehide', ()=>tjLeave());
 function startGame(){
   Sound.init();
+  tjRunEnd(state.screen==='clear'?'win':'quit');
   finishTrialSkin();
   state.screen='play';
   state.time=0; state.level=1; state.xp=0; state.xpNeed=xpNeedFor(1); state.kills=0;
@@ -962,12 +1020,14 @@ function startGame(){
   // 清空上一局/开局的性能统计，避免开局卡顿被当成持续掉帧而误开低特效
   perf.avgMs=perf.vsyncMs; perf.bad=0; perf.good=0; perf.warm=1.5; perf.bad2=0;
   if(lowFx || renderDpr!==BASE_DPR){ lowFx=false; renderDpr=BASE_DPR; applyRenderDpr(); }
+  tjRunStart();
   hideOverlay();
   updateLoadout();
   updateHUD();
   Sound.play('ui');
 }
 function toMenu(){
+  tjRunEnd('quit');
   finishTrialSkin();
   state.screen='menu';
   state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.chests=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
@@ -3691,6 +3751,7 @@ function enterEndless(){
 }
 function finishRunWin(){
   if(state.screen!=='clear') return;
+  tjRunEnd('win');
   finishTrialSkin();
   state.screen='win';
   const info=state.clearInfo||{best:state.bests[state.mode]||{score:0}, isNew:false};
@@ -3699,6 +3760,7 @@ function finishRunWin(){
 }
 function lose(){
   if(state.screen!=='play') return;
+  tjRunEnd('lose');
   finishTrialSkin();
   state.screen='lose';
   const rec={time:state.time, kills:state.kills, level:state.level, score:currentScore(), char:state.charIdx};
