@@ -27,7 +27,7 @@ body{
   user-select:none;-webkit-user-select:none;overflow-x:hidden;
 }
 #app{
-  width:min(1600px, calc(100vw - 16px), max(560px, calc((100vh - 120px) * 1.6)));
+  width:min(1920px, calc(100vw - 24px));
   padding:8px 0 12px;display:flex;flex-direction:column;gap:8px;
 }
 html:fullscreen #app{
@@ -96,7 +96,7 @@ header#hud{
 .btn.big{font-size:16px;padding:11px 30px;border-radius:12px}
 /* ---------- 舞台 ---------- */
 #stage{
-  position:relative;border-radius:16px;overflow:hidden;
+  position:relative;align-self:center;border-radius:16px;overflow:hidden;
   border:1px solid rgba(90,120,220,.3);
   box-shadow:0 10px 40px rgba(0,0,0,.5), 0 0 60px rgba(60,90,220,.08);
   background:#080b16;
@@ -352,7 +352,7 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
  * 暗夜幸存者 · 永夜突围（纯原生 Canvas + WebAudio，零依赖）
  * 大量敌人 · 自动攻击 · 升级三选一
  * ===================================================================== */
-const BASE_W=960, H=600, TAU=Math.PI*2; // 基准逻辑分辨率 16:10；手游横屏时逻辑宽度 W 会按屏幕比例加宽（高度 H 不变）
+const BASE_W=960, H=600, TAU=Math.PI*2; // 基准逻辑分辨率 16:10；手机横屏与电脑端宽屏时逻辑宽度 W 按可用舞台宽高比动态加宽（高度 H 不变）
 let W=BASE_W;
 const RUN_TIME=600;          // 存活 10 分钟获胜
 const AWAKEN_UNLOCK_T=480;   // 8:00 后解锁 Lv.5 满级与觉醒（武器/被动均适用）
@@ -390,7 +390,7 @@ const el=id=>document.getElementById(id);
 const cv=el('cv'), ctx=cv.getContext('2d');
 const overlayEl=el('overlay');
 const MAX_RENDER_PIXELS=2304000; // 内部画布像素预算（约等于 1920×1200×DPR2 上限）
-const MAX_VIEW_W=1600; // 手游宽屏逻辑宽度上限（约 21:9 以内的手机都能铺满）
+const MAX_VIEW_W=1600; // 宽屏逻辑宽度上限（手机横屏与电脑宽屏通用，约 21:9 以内都能铺满）
 function recalcBaseDpr(){ BASE_DPR=Math.min(2, window.devicePixelRatio||1, Math.sqrt(MAX_RENDER_PIXELS/(W*H))); }
 let BASE_DPR=Math.min(2, window.devicePixelRatio||1, Math.sqrt(MAX_RENDER_PIXELS/(W*H)));
 let renderDpr=BASE_DPR, lowFx=false;
@@ -5333,16 +5333,14 @@ function setViewWidth(w){
   applyRenderDpr();
   buildVignette();
 }
-// 手游横屏：保持逻辑高度 600，按当前舞台（画布可用区域）的宽高比动态加宽逻辑宽度 W，让画面铺满手机屏幕没有左右黑边
+// 宽屏视野：保持逻辑高度 600，按当前舞台（画布可用区域）的宽高比动态加宽逻辑宽度 W，让画面铺满可用区域没有左右黑边（手机横屏与电脑端通用）
 function updateViewWidth(){
   let w=BASE_W;
-  if(document.documentElement.classList.contains('mobile-ui')){
-    const st=el('stage');
-    const sw=st?st.clientWidth:0, sh=st?st.clientHeight:0;
-    if(sw>0 && sh>0){
-      const cand=Math.round(H*sw/sh);
-      w=Math.max(BASE_W, Math.min(MAX_VIEW_W, cand));
-    }
+  const st=el('stage');
+  const sw=st?st.clientWidth:0, sh=st?st.clientHeight:0;
+  if(sw>0 && sh>0){
+    const cand=Math.round(H*sw/sh);
+    w=Math.max(BASE_W, Math.min(MAX_VIEW_W, cand));
   }
   setViewWidth(w);
 }
@@ -5616,21 +5614,36 @@ function syncFullBtn(){
 }
 function fitStage(){
   const app=el('app'), stage=el('stage'), hud=el('hud');
-  if(isFullscreen() && !document.documentElement.classList.contains('mobile-ui')){
-    const cs=getComputedStyle(app);
-    const gap=parseFloat(cs.rowGap||cs.gap)||8;
-    const aw=Math.max(320, app.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
-    const ah=Math.max(200, app.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)-hud.offsetHeight-gap);
-    let w=aw, h=w*H/W;
-    if(h>ah){ h=ah; w=h*W/H; }
-    stage.style.width=Math.floor(w)+'px';
-    stage.style.height=Math.floor(h)+'px';
-    cv.style.width='100%'; cv.style.height='100%';
-  }else{
+  if(document.documentElement.classList.contains('mobile-ui')){
+    // 手机端继续由 CSS 铺满屏幕 + updateViewWidth 计算宽屏逻辑宽度
     stage.style.width=''; stage.style.height='';
     cv.style.width=''; cv.style.height='';
+    updateViewWidth();
+    syncFullBtn();
+    return;
   }
-  updateViewWidth();
+  // 电脑端（含全屏）：高度固定 600，按可用区域宽高比动态加宽逻辑宽度 W（960~1600），舞台铺满可用宽度
+  const cs=getComputedStyle(app);
+  const gap=parseFloat(cs.rowGap||cs.gap)||8;
+  const padT=parseFloat(cs.paddingTop)||0, padB=parseFloat(cs.paddingBottom)||0;
+  const padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+  const aw=Math.max(320, app.clientWidth-padL-padR);
+  const ah=Math.max(240, window.innerHeight-padT-padB-hud.offsetHeight-gap-2);
+  const ratio=aw/ah;
+  let w=BASE_W;
+  if(ratio>BASE_W/H) w=Math.min(MAX_VIEW_W, Math.max(BASE_W, Math.round(H*ratio)));
+  setViewWidth(w);
+  let dw, dh;
+  if(ratio>BASE_W/H){
+    dh=Math.min(ah, aw*H/w);
+    dw=dh*w/H;
+  }else{
+    dw=Math.min(aw, ah*BASE_W/H);
+    dh=dw*H/BASE_W;
+  }
+  stage.style.width=Math.floor(dw)+'px';
+  stage.style.height=Math.floor(dh)+'px';
+  cv.style.width='100%'; cv.style.height='100%';
   syncFullBtn();
 }
 let fsPending=false, fsLastFail=-1e9;
@@ -5656,7 +5669,8 @@ onTap(el('btnFull'), ()=>toggleFullscreen());
 // 若 pointerdown 请求全屏被浏览器拒绝，在同一次点按随后到达的 click（独立用户手势）里重试一次
 el('btnFull').addEventListener('click', ()=>{ if(!fsElement() && !fsPending && performance.now()-fsLastFail<1000) toggleFullscreen(); });
 document.addEventListener('fullscreenchange', fitStage);
-window.addEventListener('resize', ()=>{ fitStage(); syncMobileUI(); });
+window.addEventListener('resize', ()=>{ syncMobileUI(); fitStage(); });
+fitStage();
 
 // ---------- 主循环 ----------
 let lastT=performance.now();
