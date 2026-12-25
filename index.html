@@ -268,6 +268,14 @@ header#hud{
   html.mobile-ui #banner .t {font-size:clamp(22px,5vw,34px)}
   html.mobile-ui #banner .s {font-size:12px}
 /* 强制横屏兜底：系统锁定竖屏 / 浏览器不支持锁定方向时，把整个界面旋转 90° 显示，用户横握手机即可 */
+/* 手机横屏/强制横屏技能区：王者荣耀式右下角扇形（仅手机横屏，竖屏继续与 PC 保持原布局） */
+html.mobile-ui:not(.portrait-ok) #skillDock{right:0;bottom:0;top:auto;left:auto;transform:none;display:block;width:0;height:0;gap:0}
+html.mobile-ui:not(.portrait-ok) #skillDock .btn{position:absolute;margin:0;padding:2px;line-height:1.08}
+html.mobile-ui:not(.portrait-ok) #skillDock .btn:not(:disabled){opacity:.85}
+html.mobile-ui:not(.portrait-ok) #btnDash{width:70px;height:70px;right:14px;bottom:10px;font-size:11px}
+html.mobile-ui:not(.portrait-ok) #btnThunder{width:56px;height:56px;right:88px;bottom:66px;font-size:9.5px}
+html.mobile-ui:not(.portrait-ok) #btnHeal{width:56px;height:56px;right:146px;bottom:104px;font-size:9.5px}
+html.mobile-ui:not(.portrait-ok) #btnNuke{width:52px;height:52px;right:148px;bottom:184px;font-size:9px}
 html.force-landscape #rotateHint{display:none!important}
 html.force-landscape,html.force-landscape body{overflow:hidden;height:100vh;height:100dvh;width:100vw}
 html.force-landscape #app{
@@ -487,10 +495,10 @@ const MODES={
 
 // 武器等级 1~5（Lv.4 紫卡、Lv.5 满级金卡并触发质变；8:00 前不提供 Lv.5）
 // 平衡：保留 Lv.1 基础手感，主要压低 Lv.2~5 的伤害/冷却成长，避免多武器叠加后清屏过快
-function wBolt(lv){ return {count:Math.min(4,lv), dmg:14+(lv-1)*6, cd:0.9-(lv-1)*0.06, pierce: lv>=5?2:(lv>=3?1:0)}; }
+function wBolt(lv){ return {count: lv>=5?10:lv, dmg:15+(lv-1)*7, cd:0.88-(lv-1)*0.065, pierce: lv>=5?2:(lv>=3?1:0)}; }
 function wOrbit(lv){ return {orbs:Math.min(5,1+Math.ceil(lv*0.8)), dmg:14+(lv-1)*4.5, radius:68+(lv-1)*7, spin:2.28+(lv-1)*0.14}; }
 function wAura(lv){ return {radius:99+(lv-1)*12, dmg:10+(lv-1)*3.2, cd:0.72-(lv-1)*0.04}; }
-function wLightning(lv){ return {chains:Math.min(5,1+lv), dmg:24+(lv-1)*5, cd:1.51-(lv-1)*0.12, range:270+(lv-1)*8}; }
+function wLightning(lv){ return {chains: lv>=5?10:1+lv, dmg:26+(lv-1)*6, cd:1.45-(lv-1)*0.115, range:275+(lv-1)*8}; }
 function wBoom(lv){ return {count:1+Math.floor((lv-1)/2), dmg:22+(lv-1)*6, cd:1.33-(lv-1)*0.09, range:230+(lv-1)*14}; }
 function wFrost(lv){ return {radius:100+(lv-1)*14, dmg:17+(lv-1)*5.5, cd:2.37-(lv-1)*0.17, slow: lv>=4?0.28:(lv>=3?0.36:0.45)}; }
 function wSpear(lv){ return {dmg:38+(lv-1)*13, cd:2.35-(lv-1)*0.17, radius:16.8+(lv-1)*1.4, bossMul:lv>=4?1.45:(lv>=2?1.3:1.2)}; }
@@ -544,10 +552,10 @@ const PASSIVES={
   hunter:{name:'猎手', icon:'🏹', desc:'对精英和首领伤害 +8%/级（最高 +40%）', maxLv:5},
 };
 const WEAPON_AWAKEN={
-  bolt:'星裂：首次命中分裂出 2 枚追踪副弹',
+  bolt:'星陨齐射：同时发射 10 枚追踪魔弹，并在首次命中时分裂出 2 枚追踪副弹',
   orbit:'双星环：增加 2 枚反向旋转的内层光球',
   aura:'炼狱：命中附加持续灼烧',
-  lightning:'三雷：一次释放最多 3 道连锁闪电，每道伤害 +5',
+  lightning:'雷狱：连锁目标增至 10 个，一次释放最多 3 道连锁闪电',
   boomerang:'回旋追加：返回后追加 2 枚短程副刃',
   frost:'碎冰：减速目标死亡时引爆冰霜伤害',
   spear:'贯日：命中后分裂为左右 2 枚副矛',
@@ -594,7 +602,8 @@ const ETYPES={
 
 // ---------- 本地存储 ----------
 const LS_BEST='nf_surv_best_v2', LS_BEST_OLD='nf_surv_best_v1', LS_SET='nf_surv_set_v1', LS_META='nf_surv_meta_v2', LS_ENDLESS='nf_surv_endless_v1';
-const WIN_DIAMOND_REWARD=3;
+const WIN_DIAMOND_REWARD=5;
+const CHEST_DIAMOND_MAX=3; // 每局击败 Boss 开宝箱最多掉 3 颗钻石
 const meta={diamonds:3};
 function saveMeta(){ try{ localStorage.setItem(LS_META, JSON.stringify({diamonds:meta.diamonds})); }catch(e){} }
 function loadStore(){
@@ -650,7 +659,7 @@ const state={
   time:0, realTime:0,
   level:1, xp:0, xpNeed:7, kills:0,
   player:null,
-  enemies:[], projectiles:[], mines:[], wells:[], spikes:[], gems:[], hearts:[], particles:[], floats:[], effects:[],
+  enemies:[], projectiles:[], mines:[], wells:[], spikes:[], chests:[], gems:[], hearts:[], particles:[], floats:[], effects:[],
   cam:{x:0,y:0}, flash:0, hitstop:0,
   spawnBudget:0, nextElite:75, nextWall:90, eliteCount:0, bossSpawned:false, bossCount:0, nextBossT:0, evIdx:0,
   pendingLevels:0, choices:[], bossWarned:false, gold:0, nukeCd:0, streak:0, streakT:-99, coins:[], dust:null,
@@ -659,7 +668,7 @@ const state={
   bossShotCd:0, bossShotTurn:0, spawnQueue:[], ringWaves:[], windTrails:[],
   nextEndlessRing:720, diamondReviveUsed:false, reviveBoostDelay:0, reviveBoostT:0,
   endless:false, dashTrails:[], clearInfo:null, awakenGift:false,
-  endlessPhase:-1, phaseWarned:false, lastHitSrc:'', lastHitDmg:0, killSpawnCredit:0, escapeAng:0,
+  endlessPhase:-1, phaseWarned:false, finalWarned:false, lastHitSrc:'', lastHitDmg:0, killSpawnCredit:0, escapeAng:0,
   cardArm:-1, cardArmUntil:0,
   keys:{}, joy:null, aiPhase:0,
   endlessBests:{}, best:null, uid:1, gemCount:0,
@@ -716,8 +725,8 @@ function applyActiveCooldown(target,key,base){
 }
 function xpNeedFor(lv){
   const base=5+lv*4+lv*lv*0.6+lv*lv*lv*0.012;
-  // 10 级前保持平滑；11 级起约 2 倍需求：8:00 时大约 Lv.20 出头，避免 8 分钟前堆满 Lv.4 构筑
-  return Math.floor(lv<=10 ? base : base*2);
+  // 10 级前保持平滑；11 级起需求降为 1.45 倍（原 2 倍）：缓解中后期升级过慢、有技能却选不了的问题
+  return Math.floor(lv<=10 ? base : base*1.45);
 }
 function currentScore(){ return state.kills*10 + state.level*100 + Math.floor(state.time)*2; }
 
@@ -808,7 +817,7 @@ function makePlayer(charIdx){
     dirX:0, dirY:1, vx:0, vy:0, weapons:[{id:ch.weapon, lv:1, t:0.25}], passives:{},
     orbAng:0, orbPos:[], orbBlockCd:[], droneAng:0, dronePos:[], dashT:0, dashDX:0, dashDY:1, dashDist:0, dashDur:0.16, dashCd:0, thunderCd:0, healCd:0, windDist:0,
     dashReadyFlash:0, thunderReadyFlash:0, healReadyFlash:0,
-    healHotLeft:0, healHotTick:0,
+    healHotLeft:0, healHotTick:0, erosionAcc:0, erosionFloatT:0,
     shield:0, shieldCd:0,
     magnetPulseCd:0, vitalityShieldCd:0, wisdomProcCd:0, vitShield:0,
   };
@@ -820,7 +829,8 @@ function startGame(){
   state.screen='play';
   state.time=0; state.level=1; state.xp=0; state.xpNeed=xpNeedFor(1); state.kills=0;
   state.player=makePlayer(state.charIdx);
-  state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
+  state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.chests=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
+  state.chestDiamonds=0;
   grid.clear();
   state.cam.x=0; state.cam.y=0; state.flash=0; state.hitstop=0; state.gold=0; state.nukeCd=0; state.streak=0; state.streakT=-99;
   state.reviveCd=0; state.nukeFree=1; state.heartTimer=14;
@@ -830,7 +840,7 @@ function startGame(){
   state.nextEndlessRing=690;
   state.diamondReviveUsed=false; state.reviveBoostDelay=0; state.reviveBoostT=0;
   state.endless=false; state.dashTrails=[]; state.clearInfo=null; state.awakenGift=false;
-  state.endlessPhase=-1; state.phaseWarned=false; state.lastHitSrc=''; state.lastHitDmg=0; state.killSpawnCredit=0; state.escapeAng=Math.random()*TAU-Math.PI;
+  state.endlessPhase=-1; state.phaseWarned=false; state.finalWarned=false; state.lastHitSrc=''; state.lastHitDmg=0; state.killSpawnCredit=0; state.escapeAng=Math.random()*TAU-Math.PI;
   state.aiPhase=0;
   state.spawnBudget=0; state.nextElite=curMode().eliteEvery; state.nextWall=90; state.eliteCount=0; state.bossSpawned=false; state.bossCount=0; state.nextBossT=0; state.evIdx=0;
   state.pendingLevels=0; state.choices=[]; state.bossWarned=false; state.joy=null; state.uid=1;
@@ -846,7 +856,7 @@ function startGame(){
 }
 function toMenu(){
   state.screen='menu';
-  state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
+  state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.chests=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
   state.spawnQueue=[]; state.ringWaves=[]; state.windTrails=[];
   state.player=null; state.joy=null; state.speedBuff=0;
   state.endless=false; state.dashTrails=[]; state.clearInfo=null;
@@ -936,15 +946,19 @@ function spawnPoint(){
   return {x:p.x+Math.cos(a)*d, y:p.y+Math.sin(a)*d};
 }
 // ---------- 无尽阶段（10:00 进入无尽后） ----------
+const ENDLESS_HARD_END=1800;      // 30:00 永夜吞没：无尽模式强制结束
+const ENDLESS_EROSION_START=1560; // 26:00 永夜终末：开始受到无视护盾/无敌的侵蚀真伤
+function endlessErosionRate(m){ return m<26?0:1.5+(m-26)*1.8; } // 每秒扣除最大生命百分比：26:00 1.5%/s → 30:00 8.7%/s
 const ENDLESS_PHASES=[
   {key:'a', name:'无尽模式', range:'10:00–14:00', end:840,  sub:'经验 ×1.5、金卡保底，快速补齐满级觉醒'},
   {key:'b', name:'追击阶段', range:'14:00–16:00', end:960,  sub:'怪潮提速合围，边跑边杀，保持移动！'},
   {key:'c', name:'终局阶段', range:'16:00–18:00', end:1080, sub:'黑暗压顶：精英与首领成群，撑住！'},
-  {key:'d', name:'永夜崩坏', range:'18:00+',      end:0,    sub:'难度指数攀升，直到倒下——能撑多久算多久'},
+  {key:'d', name:'永夜崩坏', range:'18:00–26:00', end:1560, sub:'难度指数攀升，坚持到 26:00 终末阶段'},
+  {key:'e', name:'永夜终末', range:'26:00–30:00', end:0,    sub:'永夜侵蚀无视护盾与无敌，30:00 前必被吞没'},
 ];
 function endlessPhaseIdx(){
   const t=state.time;
-  return t<840?0:(t<960?1:(t<1080?2:3));
+  return t<840?0:(t<960?1:(t<1080?2:(t<1560?3:4)));
 }
 // 无尽血量指数 E(m)：10 分钟=0（8.2×），10~14 缓涨，14~16 追击，16~18 终局，18 后指数加速
 function endlessHpE(m){
@@ -961,9 +975,9 @@ function hpMul(){
   if(state.endless && state.time>=RUN_TIME){
     return 8.2*endlessGrow(m)*mode.hpMul;
   }
-  if(m<=8) return (1+0.10*m+0.075*m*m)*mode.hpMul;
+  if(m<=8) return (1+0.10*m+0.062*m*m)*mode.hpMul;
   const x=Math.min(m,10)-8;
-  return (6.6+0.9*x-0.05*x*x)*mode.hpMul;
+  return (5.768+1.316*x-0.05*x*x)*mode.hpMul;
 }
 function dmgMul(){
   const m=state.time/60, mode=curMode();
@@ -987,10 +1001,10 @@ function endlessSpeedMul(){
 }
 function eliteInterval(){
   if(!state.endless) return curMode().eliteEvery;
-  return [55,42,30,20][endlessPhaseIdx()];
+  return [55,42,30,20,14][endlessPhaseIdx()];
 }
 function endlessRingInterval(){
-  return [120,90,70,55][endlessPhaseIdx()];
+  return [120,90,70,55,45][endlessPhaseIdx()];
 }
 // 满员时找出离玩家最远、且已经屏外的普通怪（用于回收重刷到玩家附近）
 function farOffscreenEnemy(p){
@@ -1074,7 +1088,8 @@ function baseSpawnRate(){
     if(m<14) base=18;                        // 无尽前期：稳定维持满屏怪潮
     else if(m<16) base=18+(m-14)*5;          // 追击：18 → 28
     else if(m<18) base=28+(m-16)*5;          // 终局：28 → 38
-    else base=Math.min(64, 38*Math.pow(1.16,Math.min(10,m-18))); // 18 后指数增长，封顶 64/秒
+    else if(m<26) base=Math.min(64, 38*Math.pow(1.16,Math.min(10,m-18))); // 18~26 指数增长，封顶 64/秒
+    else base=Math.min(84, 64*Math.pow(1.08,Math.min(8,m-26))); // 永夜终末：64 → 84/秒
     return base*mode.spawnMul;
   }
   return (2.4+0.9*m+(m>5?(m-5)*1.0:0)+(m>8?(m-8)*1.4:0))*mode.spawnMul;
@@ -1105,14 +1120,14 @@ function spawnBoss(){
   state.effects.push({kind:'warn',x:pos.x,y:pos.y,r:105,life:0.9,dur:0.9,color:'#ff3d6e'});
   const grow=(state.endless && state.time>=RUN_TIME)?endlessGrow(state.time/60):1;
   spawnEnemy('boss', pos, {kind:'boss', hp:Math.round((2200+state.time*4)*curMode().bossHpMul*grow), dmg:24+Math.floor(state.time/120)});
-  state.nextBossT=state.endless?[5,4,3,2.5][endlessPhaseIdx()]:6; // 一次只刷一只，下一只至少等数秒后才出现
+  state.nextBossT=state.endless?[5,4,3,2.5,2][endlessPhaseIdx()]:6; // 一次只刷一只，下一只至少等数秒后才出现
   Sound.play('boss');
   if(first) showBanner('首领降临','空心环会跟随首领移动，贴近内圈或跑出外圈躲避！', true);
   else showBanner('首领再临','第 '+state.bossCount+' 只深渊统领出现了！', true);
 }
 function bossCap(){
   const m=curMode();
-  if(state.endless && state.time>=RUN_TIME) return [3,4,5,6][endlessPhaseIdx()];
+  if(state.endless && state.time>=RUN_TIME) return [3,4,5,6,6][endlessPhaseIdx()];
   return state.time>=BOSS_CAP2_T ? m.bossLate : m.bossEarly;
 }
 function aliveBossCount(){ let n=0; const es=state.enemies; for(let i=0;i<es.length;i++){ if(!es[i].dead && es[i].kind==='boss') n++; } return n; }
@@ -1283,6 +1298,9 @@ function dropCoin(x,y,v){
   const a=Math.random()*TAU, d=Math.random()*16;
   state.coins.push({x:x+Math.cos(a)*d, y:y+Math.sin(a)*d, v, pulling:false, spd:400, ph:Math.random()*TAU});
 }
+function dropChest(x,y){
+  state.chests.push({x, y, ph:Math.random()*TAU, age:0});
+}
 function killEnemy(e){
   if(e.dead) return;
   e.dead=true;
@@ -1294,6 +1312,7 @@ function killEnemy(e){
     for(let i=0;i<12;i++) dropGem(e.x,e.y,10);
     for(let i=0;i<25;i++) dropCoin(e.x,e.y,2);
     dropHeart(e.x,e.y); dropHeart(e.x-20,e.y+10);
+    dropChest(e.x,e.y);
     burst(e.x,e.y,'#ff3d6e',34,260);
     state.flash=0.6;
     addFloat(e.x,e.y-30,'首领击破！','#ffd76a',20);
@@ -1346,13 +1365,52 @@ function addXp(v){
     leveled=true;
   }
   if(leveled && state.screen==='play'){
-    // 核爆演出期间先不打断，等爆炸完整播完再由 update() 弹出选卡界面
-    if(state.nukeSplash>0){ /* 暂缓，稍后自动弹出 */ }
+    // 核爆演出期间先不打断，等爆炸完整播完再由 update() 弹出选卡界面；没有可选强化时直接自动回血
+    if(state.nukeSplash>0){ /* 暂缓，稍后自动处理 */ }
+    else if(!upgradeAvailable()) autoResolveLevels();
     else openLevelUp();
   }
   else if(leveled && state.screen==='levelup'){ /* 已在选卡中，待选完继续 */ }
 }
 function canAwakenNow(){ return state.time>=AWAKEN_UNLOCK_T || state.endless; }
+// 是否还存在可选的武器/被动强化（与 genChoices 的候选条件保持一致）；全部满级或 8:00 前 Lv.5 锁定时为 false
+function upgradeAvailable(){
+  const p=state.player; if(!p) return false;
+  const canAwaken=canAwakenNow();
+  for(const w of p.weapons){
+    const def=WEAPONS[w.id];
+    if(w.lv<def.maxLv){ const nl=w.lv+1; if(nl<def.maxLv || canAwaken) return true; }
+  }
+  if(p.weapons.length<6){
+    const blockedSig=new Set(CHARS.filter((c,i)=>i!==state.charIdx).map(c=>c.weapon));
+    for(const id in WEAPONS){ if(blockedSig.has(id)) continue; if(!p.weapons.some(w=>w.id===id)) return true; }
+  }
+  for(const id in p.passives){
+    const lv=p.passives[id];
+    if(lv<PASSIVES[id].maxLv){ const nl=lv+1; if(nl<PASSIVES[id].maxLv || canAwaken) return true; }
+  }
+  if(Object.keys(p.passives).length<6){
+    for(const id in PASSIVES){ if(!p.passives[id]) return true; }
+  }
+  return false;
+}
+// 没有可选强化时：跳过三选一，把排队中的升级全部换算为 30% 最大生命回复
+function autoResolveLevels(){
+  const p=state.player; if(!p) return 0;
+  let n=0;
+  while(state.pendingLevels>0){
+    state.pendingLevels--;
+    p.hp=Math.min(p.maxHp, p.hp+p.maxHp*0.3);
+    n++;
+  }
+  if(n>0){
+    state.effects.push({kind:'ring',x:p.x,y:p.y,r0:10,r1:96,life:0.42,dur:0.42,color:'#6dff9d',width:5});
+    addFloat(p.x,p.y-34,'暂无可用强化 · 自动回复','#6dff9d',15);
+    Sound.play('heart');
+    updateHUD();
+  }
+  return n;
+}
 function genChoices(){
   const p=state.player;
   const canAwaken=canAwakenNow();
@@ -1442,7 +1500,11 @@ function choiceInfo(c){
   }
   return {icon:'💗',color:'#ff6b9a',title:'生命回复',tag:'即时恢复',lv:0,max:0,desc:'立即恢复 30% 最大生命值',flash:''};
 }
-const CARD_DOUBLE_MS=1100; // 选卡键盘双击确认窗口（毫秒）：第一次按键仅高亮卡片，窗口内再按同一数字才确认
+const CARD_DOUBLE_MS=1100; // 选卡双击确认窗口（毫秒）：键盘连按同一数字 / 触屏轻点同一卡片两次（第一次仅高亮）
+function cardHintText(armed, i){
+  if(armed) return IS_TOUCH?'再点一次确认！':'再按一次 '+(i+1)+' 确认！';
+  return IS_TOUCH?'轻点两次确认':'双击 '+(i+1)+' 确认';
+}
 let cardArmTimer=0;
 function disarmCard(){
   if(cardArmTimer){ clearTimeout(cardArmTimer); cardArmTimer=0; }
@@ -1453,7 +1515,7 @@ function disarmCard(){
     const c=cards[k];
     c.classList.remove('armed');
     const h=c.querySelector('.uhint');
-    if(h) h.textContent='双击 '+(+c.dataset.i+1)+' 确认';
+    if(h) h.textContent=cardHintText(false, +c.dataset.i);
   }
 }
 function armCard(i){
@@ -1470,7 +1532,7 @@ function armCard(i){
   if(c){
     c.classList.add('armed');
     const h=c.querySelector('.uhint');
-    if(h) h.textContent='再按一次 '+(i+1)+' 确认！';
+    if(h) h.textContent=cardHintText(true, i);
   }
   Sound.play('ui');
   cardArmTimer=setTimeout(()=>{ if(state.cardArm===i) disarmCard(); }, CARD_DOUBLE_MS);
@@ -1491,14 +1553,18 @@ function cardHTML(c,i){
     +'<span class="utitle">'+esc(inf.title)+'</span>'
     +pips
     +'<span class="udesc">'+esc(inf.desc)+'</span>'
-    +'<span class="uhint">双击 '+(i+1)+' 确认</span>'
+    +'<span class="uhint">'+cardHintText(false, i)+'</span>'
     +'</button>';
 }
 function levelUpHTML(){
   const canReroll=state.gold>=REROLL_COST;
-  const sub = state.pendingLevels>1
-    ? '还有 '+state.pendingLevels+' 次强化机会（点击卡片，或双击 1 / 2 / 3 确认）'
-    : '选择一项强化（点击卡片，或连按两次 1 / 2 / 3 确认，防止放技能时误选）';
+  const sub = IS_TOUCH
+    ? (state.pendingLevels>1
+      ? '还有 '+state.pendingLevels+' 次强化机会（轻点卡片两次确认）'
+      : '选择一项强化（轻点卡片两次确认，防止走位时误选）')
+    : (state.pendingLevels>1
+      ? '还有 '+state.pendingLevels+' 次强化机会（点击卡片，或双击 1 / 2 / 3 确认）'
+      : '选择一项强化（点击卡片，或连按两次 1 / 2 / 3 确认，防止放技能时误选）');
   return '<div class="lvbox">'
     +'<div class="lvt">⬆ 升级！Lv.'+state.level+'</div>'
     +'<div class="lvs">'+sub+'</div>'
@@ -1507,6 +1573,10 @@ function levelUpHTML(){
     +'</div>';
 }
 function openLevelUp(){
+  if(!upgradeAvailable()){
+    if(state.screen==='play') autoResolveLevels();
+    return;
+  }
   disarmCard();
   state.screen='levelup';
   state.choices=genChoices();
@@ -1557,8 +1627,14 @@ function chooseUpgrade(i){
   state.pendingLevels=Math.max(0, state.pendingLevels-1);
   Sound.play('ui');
   if(state.pendingLevels>0){
-    state.choices=genChoices();
-    overlayEl.innerHTML=levelUpHTML();
+    if(!upgradeAvailable()){
+      hideOverlay();
+      state.screen='play';
+      autoResolveLevels();
+    }else{
+      state.choices=genChoices();
+      overlayEl.innerHTML=levelUpHTML();
+    }
   }else{
     hideOverlay();
     state.screen='play';
@@ -1981,7 +2057,7 @@ function fireLightning(w){
     started++;
     const hit=new Set();
     const pts=[{x:p.x, y:p.y-6}];
-    let dmg=s.dmg+(w.lv>=5?5:0);
+    let dmg=s.dmg;
     for(let i=0;i<s.chains && cur;i++){
       hit.add(cur);
       const lx=cur.x, ly=cur.y;
@@ -2411,6 +2487,30 @@ function fireWeapon(w){
   else if(w.id==='quake') fireQuake(w);
 }
 
+// 永夜终末（26:00 起）：无视护盾/无敌/护甲的侵蚀真伤，逐渐递增，保证 30:00 前结束战斗
+function endlessErosion(dt){
+  const p=state.player; if(!p) return;
+  const m=state.time/60;
+  if(m<ENDLESS_EROSION_START/60) return;
+  const rate=endlessErosionRate(m);
+  if(p.erosionFloatT>0) p.erosionFloatT-=dt;
+  p.erosionAcc=(p.erosionAcc||0)+p.maxHp*rate/100*dt;
+  if(p.erosionAcc<1) return;
+  const d=Math.floor(p.erosionAcc); p.erosionAcc-=d;
+  p.hp=Math.max(0,p.hp-d);
+  if(p.erosionFloatT<=0){
+    p.erosionFloatT=0.85;
+    addFloat(p.x,p.y-28,'-'+d+' 永夜侵蚀','#c58cff',13);
+  }
+  state.effects.push({kind:'ring',x:p.x,y:p.y,r0:8,r1:58,life:0.32,dur:0.32,color:'#a678ff',width:3});
+  state.flash=Math.max(state.flash,0.18);
+  if(p.hp<=0){
+    // 复用受伤倒下流程（濒死庇护 / 钻石复活 / 结算）；先清空护盾与无敌，确保侵蚀真伤生效
+    p.hp=1; p.shield=0; p.vitShield=0; p.iframe=0;
+    hurtPlayer(Math.max(20,p.maxHp),0,0,'永夜终末 · 永夜侵蚀');
+  }
+}
+
 // ---------- 更新 ----------
 function update(dt){
   const p=state.player;
@@ -2448,7 +2548,10 @@ function update(dt){
   // 核爆演出结束 → 若期间攒了升级，此时再弹出选卡界面
   if(state.nukeSplash>0){
     state.nukeSplash=Math.max(0,state.nukeSplash-dt);
-    if(state.nukeSplash<=0 && state.pendingLevels>0 && state.screen==='play'){ openLevelUp(); return; }
+    if(state.nukeSplash<=0 && state.pendingLevels>0 && state.screen==='play'){
+      if(!upgradeAvailable()) autoResolveLevels(); else openLevelUp();
+      return;
+    }
   }
   p.iframe=Math.max(0,p.iframe-dt);
   const rg=pRegen();
@@ -2467,6 +2570,10 @@ function update(dt){
       Sound.play('heart');
       p.healHotLeft--;
     }
+  }
+  if(state.endless && state.time>=ENDLESS_EROSION_START){
+    endlessErosion(dt);
+    if(state.screen!=='play') return;
   }
   if(p.passives.shield && p.shield<=0){
     p.shieldCd=Math.max(0,p.shieldCd-dt);
@@ -2651,11 +2758,23 @@ function update(dt){
       showBanner(info.name, info.range+'：'+info.sub, true);
       Sound.play('boss');
     }
-    if(ph<3 && !state.phaseWarned && state.time>=ENDLESS_PHASES[ph].end-8){
+    if(ph<ENDLESS_PHASES.length-1 && !state.phaseWarned && state.time>=ENDLESS_PHASES[ph].end-8){
       state.phaseWarned=true;
       const nx=ENDLESS_PHASES[ph+1];
       showBanner('警告：'+nx.name+'即将到来', nx.range+'：'+nx.sub, true);
       Sound.play('elite');
+    }
+    if(ph===4 && !state.finalWarned && state.time>=ENDLESS_HARD_END-10){
+      state.finalWarned=true;
+      showBanner('永夜吞没即将到来','30:00 前战斗必将结束', true);
+      Sound.play('boss');
+    }
+    if(state.time>=ENDLESS_HARD_END){
+      // 硬保底：30:00 到点直接结束（不再接受复活）
+      state.lastHitSrc='永夜终末 · 被永夜吞没'; state.lastHitDmg=0;
+      if(state.player) state.player.hp=0;
+      lose();
+      return;
     }
   }
   if(state.time>=RUN_TIME && !isEndless()){ win(); }
@@ -3338,6 +3457,47 @@ function updatePickups(dt){
     cs[w++]=c;
   }
   cs.length=w;
+  // Boss 宝箱：靠近自动吸取并开启
+  const chs=state.chests; w=0;
+  for(let i=0;i<chs.length;i++){
+    const c=chs[i];
+    c.age=(c.age||0)+dt;
+    const dx=p.x-c.x, dy=p.y-c.y, d=Math.hypot(dx,dy)||1;
+    if(d<78 && c.age>0.25){ const step=Math.min(d, 130*dt); c.x+=dx/d*step; c.y+=dy/d*step; }
+    if(d<30 && c.age>0.25){ openChest(c); continue; }
+    chs[w++]=c;
+  }
+  chs.length=w;
+}
+function openChest(c){
+  const p=state.player; if(!p) return;
+  // 大量经验（约当前等级 1.15 次升级所需，避免高速击杀 Boss 时经验滚雪球）与大量金币
+  const xpGain=Math.max(30, Math.ceil(xpNeedFor(state.level)*1.15));
+  const goldGain=Math.min(460, 160+state.level*12);
+  state.gold+=goldGain;
+  state.effects.push({kind:'ring',x:c.x,y:c.y,r0:10,r1:128,life:0.45,dur:0.45,color:'#ffd76a',width:6});
+  state.effects.push({kind:'nova',x:c.x,y:c.y,r0:12,r1:112,life:0.38,dur:0.38,color:'#ffe08a'});
+  burst(c.x,c.y,'#ffe08a',26,250);
+  Sound.play('coin'); Sound.play('levelup');
+  addFloat(p.x,p.y-44,'宝箱：+'+xpGain+' 经验  +'+goldGain+' 金币','#ffd76a',16);
+  const roll=Math.random();
+  if(roll<0.45){
+    state.pendingLevels++;
+    addFloat(p.x,p.y-66,'额外技能强化！','#8fe3ff',16);
+  }else if(roll<0.70){
+    if(state.chestDiamonds<CHEST_DIAMOND_MAX){
+      state.chestDiamonds++; meta.diamonds++; saveMeta();
+      addFloat(p.x,p.y-66,'💎 钻石 +1（本局 '+state.chestDiamonds+'/'+CHEST_DIAMOND_MAX+'）','#8fe3ff',16);
+    }else{
+      state.gold+=120;
+      addFloat(p.x,p.y-66,'本局宝箱钻石已达上限 · 金币 +120','#ffd76a',14);
+    }
+  }
+  addXp(xpGain);
+  if(state.screen==='play' && state.pendingLevels>0 && state.nukeSplash<=0){
+    if(!upgradeAvailable()) autoResolveLevels(); else openLevelUp();
+  }
+  updateHUD();
 }
 
 // ---------- 钻石复活 ----------
@@ -3410,7 +3570,7 @@ function enterEndless(){
     state.effects.push({kind:'ring',x:p.x,y:p.y,r0:12,r1:130,life:0.55,dur:0.55,color:'#ffd76a',width:6});
     state.effects.push({kind:'ring',x:p.x,y:p.y,r0:16,r1:150,life:0.6,dur:0.6,color:'#8fe3ff',width:5});
   }
-  state.endlessPhase=0; state.phaseWarned=false; state.nextEndlessRing=Math.max(state.nextEndlessRing,690);
+  state.endlessPhase=0; state.phaseWarned=false; state.finalWarned=false; state.nextEndlessRing=Math.max(state.nextEndlessRing,690);
   showBanner('无尽模式','10:00–14:00：经验 ×1.5、金卡保底，补齐满级觉醒；14:00 后进入追击阶段', false);
   Sound.play('revive');
   updateHUD();
@@ -3452,6 +3612,7 @@ function render(){
   drawGems(vl,vr,vt,vb);
   drawCoins(vl,vr,vt,vb);
   drawHearts(vl,vr,vt,vb);
+  drawChests(vl,vr,vt,vb);
   drawMines();
   drawWindTrails();
   drawAuraBase();
@@ -3489,6 +3650,14 @@ function render(){
     if(hr<0.35 && hr>0){
       ctx.save(); ctx.globalAlpha=0.2+0.14*Math.sin(state.realTime*6); ctx.fillStyle=hurtGrad; ctx.fillRect(0,0,W,H); ctx.restore();
     }
+  }
+  if(state.endless && state.time>=ENDLESS_EROSION_START && state.player && state.screen!=='menu'){
+    const k=clamp((state.time-ENDLESS_EROSION_START)/(ENDLESS_HARD_END-ENDLESS_EROSION_START),0,1);
+    ctx.save();
+    ctx.globalAlpha=0.08+0.10*k+0.03*Math.sin(state.realTime*6);
+    ctx.fillStyle='#3a1470';
+    ctx.fillRect(0,0,W,H);
+    ctx.restore();
   }
   drawMinimap();
   drawSkillReadyGlow();
@@ -3802,6 +3971,31 @@ function drawHearts(vl,vr,vt,vb){
     ctx.restore();
   }
 }
+function drawChests(vl,vr,vt,vb){
+  const cs=state.chests, t=state.realTime;
+  for(let i=0;i<cs.length;i++){
+    const c=cs[i];
+    if(c.x<vl-50||c.x>vr+50||c.y<vt-50||c.y>vb+50) continue;
+    const pu=0.5+0.5*Math.sin(t*5+c.ph);
+    const bob=Math.sin(t*3+c.ph)*2;
+    ctx.save();
+    ctx.translate(c.x, c.y+bob);
+    ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(0,0,4,0,0,44+pu*6);
+    g.addColorStop(0,'rgba(255,224,138,0.55)'); g.addColorStop(1,'rgba(255,224,138,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,50,0,TAU); ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+    ctx.strokeStyle='rgba(255,224,138,'+(0.5+pu*0.4).toFixed(2)+')'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.ellipse(0,13,24+pu*2,9+pu,0,0,TAU); ctx.stroke();
+    ctx.fillStyle='#b8742c'; ctx.strokeStyle='#ffe08a'; ctx.lineWidth=2; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.rect(-15,-4,30,18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#d6943a';
+    ctx.beginPath(); ctx.moveTo(-16,-4); ctx.lineTo(-12,-15); ctx.lineTo(12,-15); ctx.lineTo(16,-4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#ffe08a'; ctx.fillRect(-4,-6,8,9);
+    ctx.fillStyle='#7a4a16'; ctx.fillRect(-1.5,-2,3,4);
+    ctx.restore();
+  }
+}
 function drawMines(){
   const ms=state.mines, t=state.realTime;
   for(let i=0;i<ms.length;i++){
@@ -3884,6 +4078,22 @@ function drawPlayer(){
     }
     ctx.restore();
   }
+  // 角色定位标记：脚下脉冲光环 + 旋转光点，弹幕中也能一眼找到自己
+  const locPulse=0.5+0.5*Math.sin(t*5);
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=0.42+locPulse*0.34;
+  ctx.strokeStyle=col; ctx.lineWidth=2.6;
+  ctx.beginPath(); ctx.ellipse(0,9,22+locPulse*2.5,9.5+locPulse*1.2,0,0,TAU); ctx.stroke();
+  ctx.globalAlpha=0.72;
+  ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.ellipse(0,9,16+locPulse*1.4,6.5+locPulse*0.6,0,0,TAU); ctx.stroke();
+  ctx.fillStyle='#ffffff';
+  for(let k=0;k<4;k++){
+    const a=t*1.7+k*TAU/4;
+    ctx.beginPath(); ctx.arc(Math.cos(a)*24, 9+Math.sin(a)*10.5, 2.1, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
   // 阴影
   ctx.fillStyle='rgba(0,0,0,0.35)';
   ctx.beginPath(); ctx.ellipse(0,10,13,5,0,0,TAU); ctx.fill();
@@ -3932,13 +4142,20 @@ function drawPlayer(){
   bg.addColorStop(0, col); bg.addColorStop(1, '#1b2a5c');
   ctx.fillStyle=bg;
   ctx.beginPath(); ctx.arc(0,-1+bob, 11, 0, TAU); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=1.6;
+  ctx.strokeStyle='#ffffff'; ctx.lineWidth=2.2;
   ctx.beginPath(); ctx.arc(0,-1+bob, 11, 0, TAU); ctx.stroke();
   // 眼睛（朝向移动方向）
   const ex=p.dirX*3, ey=p.dirY*3 - 2 + bob;
   ctx.fillStyle='#06101f';
   ctx.beginPath(); ctx.arc(ex-3.2, ey, 1.7, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.arc(ex+3.2, ey, 1.7, 0, TAU); ctx.fill();
+  // 呼吸光晕（方案 A：不画头顶箭头，改用柔和明暗脉冲突出自己）
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=0.16+locPulse*0.16;
+  ctx.fillStyle=col;
+  ctx.beginPath(); ctx.arc(0,-1+bob,17.5+locPulse*1.8,0,TAU); ctx.fill();
+  ctx.restore();
   ctx.globalAlpha=1;
   // 环绕光球（明亮=可挡弹；挡下敌弹后变暗 1.5 秒，期间不能挡弹）
   if(p.orbPos.length){
@@ -4819,8 +5036,12 @@ function updateHUD(){
   if(state.endless && state.screen!=='menu'){
     const ph=endlessPhaseIdx(), info=ENDLESS_PHASES[ph];
     hpEl.style.display='';
-    hpEl.textContent=info.name+(ph<3?' · 下一阶段 '+fmtTime(Math.max(0,info.end- state.time)):' · 已坚持 '+fmtTime(Math.max(0,state.time-1080)));
-    hpEl.style.color=ph===0?'#8fffb0':(ph===1?'#ffd76a':(ph===2?'#ff9a6b':'#ff6b8a'));
+    if(ph<ENDLESS_PHASES.length-1){
+      hpEl.textContent=info.name+' · 下一阶段 '+fmtTime(Math.max(0,info.end-state.time));
+    }else{
+      hpEl.textContent=info.name+' · 侵蚀 '+endlessErosionRate(state.time/60).toFixed(1)+'%/s · 终末 '+fmtTime(Math.max(0,ENDLESS_HARD_END-state.time));
+    }
+    hpEl.style.color=ph===0?'#8fffb0':(ph===1?'#ffd76a':(ph===2?'#ff9a6b':(ph===3?'#ff6b8a':'#c58cff')));
   }else hpEl.style.display='none';
   el('hKills').textContent=state.kills;
   el('hScore').textContent=p?currentScore():0;
@@ -4928,7 +5149,7 @@ function menuHTML(){
     +'<div class="chars">'+chars+'</div>'
     +'<button class="btn primary big" data-act="start">开始生存 ▶</button>'
     +'<div class="bestline">'+bestLine+endLine+'</div>'
-    +'<div class="newbie-notice touch-note"><b>手机横屏</b>在画面任意位置按住拖动即可移动（虚拟摇杆），右侧圆形按钮释放 闪步 / 半月斩 / 治疗 / 大招；升级时直接点击卡片选择。</div>'
+    +'<div class="newbie-notice touch-note"><b>手机横屏</b>在画面任意位置按住拖动即可移动（虚拟摇杆），右侧圆形按钮释放 闪步 / 半月斩 / 治疗 / 大招；升级时轻点卡片两次确认（防止走位误选），重掷按钮单击即可。</div>'
     +'<div class="tips">'
     +'<span><b>WASD</b> / 方向键 移动</span><span><b>触屏</b> 按住拖动摇杆</span><span><b>1 1 / 2 2 / 3 3</b> 双击确认选卡（点卡片一次）</span>'
     +'<span><b>1</b> 闪步 '+DASH_DIST+' 像素</span><span><b>2</b> 雷霆半月斩</span><span><b>3</b> 治疗 +10</span>'
@@ -5288,18 +5509,23 @@ let ovTap=null, ovLastAct=0;
 overlayEl.addEventListener('pointerdown', ev=>{
   const t=ev.target.closest && ev.target.closest('[data-act]');
   if(!t || t.disabled){ ovTap=null; return; }
-  ovTap={t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, time:performance.now()};
+  ovTap={t, id:ev.pointerId, pt:ev.pointerType, x:ev.clientX, y:ev.clientY, time:performance.now()};
 });
 overlayEl.addEventListener('pointermove', ev=>{
   if(ovTap && ev.pointerId===ovTap.id && Math.hypot(ev.clientX-ovTap.x, ev.clientY-ovTap.y)>14) ovTap.moved=true;
 });
 function ovUp(ev){
   if(!ovTap || ev.pointerId!==ovTap.id) return;
-  const t=ovTap.t, ok=!ovTap.moved && performance.now()-ovTap.time<1500;
+  const t=ovTap.t, ok=!ovTap.moved && performance.now()-ovTap.time<1500, pt=ovTap.pt;
   ovTap=null;
   if(!ok || !document.contains(t) || t.disabled) return;
   ovLastAct=performance.now();
-  handleOverlayAct(t);
+  if(pt && pt!=='mouse' && t.dataset.act==='pick'){
+    // 触屏选卡（武器/被动/回复生命）需要轻点两次确认：第一次仅高亮并提示，1.1 秒内再点同一张才生效
+    armCard(+t.dataset.i);
+  }else{
+    handleOverlayAct(t);
+  }
 }
 overlayEl.addEventListener('pointerup', ovUp);
 overlayEl.addEventListener('pointercancel', ev=>{ if(ovTap && ev.pointerId===ovTap.id) ovTap=null; });
