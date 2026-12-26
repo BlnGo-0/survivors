@@ -1,6 +1,6 @@
 # 暗夜幸存者 · 永夜突围
 
-纯 HTML 动作生存小游戏（幸存者类），**无需联网、无需服务器**，双击 `push/index.html` 用浏览器打开即玩。所有要上架的内容都固定放在 `push/` 文件夹；皮肤图片素材留在 `pifu2/`，当前上架版未启用皮肤。
+纯 HTML 动作生存小游戏（幸存者类），**无需联网、无需服务器**，双击 `push/index.html` 用浏览器打开即玩。正式版已内置角色皮肤（美乐蒂 / 库洛米），皮肤图片在 `push/assets/sprites/hd/`，上传时把 `index.html` 和 `assets/` 一起放到仓库根目录即可；所有要上架的内容都固定放在 `push/` 文件夹。
 
 - 大量敌人包围 · 武器全自动攻击 · 升级三选一 · 存活 10 分钟获胜
 
@@ -30,7 +30,7 @@
 
 ## 运行方式
 
-双击 `push/index.html`（推荐 Chrome / Edge）即可游玩。图形全部 Canvas 实时绘制，音效 WebAudio 实时合成，无 CDN 外链。皮肤图片素材在 `pifu2/assets/sprites/`（当前上架版未启用）。
+双击 `push/index.html`（推荐 Chrome / Edge）即可游玩。图形全部 Canvas 实时绘制，音效 WebAudio 实时合成，无 CDN 外链。皮肤图片位于同目录 `assets/sprites/hd/`（`mymelody_256.png`、`kuromi_256.png`），分享时请把 `assets` 和 `index.html` 放在一起；缺图时自动回退原版小人，不影响游玩。
 
 ## 游戏模式
 
@@ -183,7 +183,7 @@
 本项目没有构建步骤，单文件 `index.html` 可以直接通过 GitHub Pages 发布：
 
 1. 在 GitHub 新建一个公开仓库，例如 `survivors`
-2. 把 `push/` 文件夹里的 `index.html`（以及 `README.md`、`迭代记录.md`、`文件夹说明.md`）上传/推送到仓库根目录覆盖同名文件即可（GitHub Pages 使用仓库根目录的 `index.html`）
+2. 把 `push/` 文件夹里的 `index.html` 和 `assets/` 文件夹（以及 `README.md`、`迭代记录.md`、`文件夹说明.md`）上传/推送到仓库根目录覆盖同名文件即可（GitHub Pages 使用仓库根目录的 `index.html`，皮肤图片从仓库根目录 `assets/sprites/hd/` 加载）
 3. 打开仓库 `Settings → Pages`
 4. `Build and deployment` 选择 `Deploy from a branch`
 5. 分支选择 `main`，目录选择 `/ (root)`，点击 `Save`
@@ -195,11 +195,11 @@
 
 ```
 survivors/
-├── push/                     # 【固定推送/上传目录】只改这里，不再复制多份
+├── push/                     # 【固定推送/上传目录】正式版（含皮肤），只改这里
 │   ├── index.html            # 游戏本体（HTML + CSS + JS 全部内联，GitHub Pages 使用它）
+│   ├── assets/sprites/       # 皮肤图片（hd/mymelody_256.png、hd/kuromi_256.png 等，缺图自动回退）
 │   ├── README.md             # 本文件
 │   ├── 迭代记录.md           # 版本迭代与使用者反馈修改记录
 │   └── 文件夹说明.md         # 目录说明与上传方法
-└── pifu2/                    # 皮肤图片素材（当前上架版未启用）
-    └── assets/sprites/...
+└── （测试开挂版不在仓库内：../check/survivors-test/，由 sync-test.mjs 从 push 同步）
 ```
