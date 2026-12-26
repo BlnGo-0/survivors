@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>皮肤商店 · 暗夜幸存者</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(1200px 700px at 50% -10%,#1a2350 0%,#080b18 62%);
+  color:#dbe4ff;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  padding:14px 14px 28px;user-select:none;-webkit-user-select:none;overflow-x:hidden;
+}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header.shophead{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:rgba(16,23,46,.86);border:1px solid rgba(90,120,220,.28);border-radius:14px;
+  padding:10px 14px;backdrop-filter:blur(6px);position:sticky;top:8px;z-index:5;
+}
+.back{
+  display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+  background:rgba(30,42,84,.85);border:1px solid rgba(110,140,240,.4);color:#dbe4ff;
+  border-radius:9px;padding:7px 13px;font-size:14px;font-weight:700;white-space:nowrap;transition:.15s;
+}
+.back:hover{background:rgba(50,70,140,.95);border-color:#7ea8ff}
+h1{font-size:clamp(19px,3vw,26px);margin:0;font-weight:900;letter-spacing:2px;white-space:nowrap;
+  background:linear-gradient(90deg,#ffd76a,#ff9ae0,#7ea8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.diabox{margin-left:auto;display:flex;align-items:baseline;gap:6px;background:rgba(8,12,28,.7);border:1px solid rgba(255,215,106,.4);border-radius:10px;padding:6px 12px;white-space:nowrap}
+.diabox span{font-size:12px;color:#9db0dd}
+.diabox b{font-size:20px;color:#ffd76a;font-variant-numeric:tabular-nums}
+.ownbox{font-size:12px;color:#9db0dd;white-space:nowrap}
+.hint{margin:0;font-size:12.5px;color:#9db0dd;line-height:1.6;background:rgba(20,32,62,.65);border:1px solid rgba(100,135,230,.22);border-radius:10px;padding:8px 12px}
+.hint b{color:#ffd76a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{
+  display:flex;flex-direction:column;background:rgba(14,21,44,.92);
+  border:1.5px solid rgba(100,130,230,.26);border-radius:14px;overflow:hidden;transition:.15s;
+}
+.card:hover{border-color:var(--c);transform:translateY(-2px)}
+.card.eq{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 22px -5px var(--c)}
+.pv{height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.12),rgba(10,16,36,.88) 70%);border-bottom:1px solid rgba(100,130,230,.18)}
+.pv img{max-width:78%;max-height:132px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.name{font-size:17px;font-weight:800;color:#f2f6ff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-style:normal;font-size:11px;font-weight:700;color:var(--c);background:rgba(90,120,220,.16);border:1px solid rgba(100,130,230,.28);border-radius:6px;padding:1px 6px}
+.sub{font-size:11.5px;color:#8ea0cc;line-height:1.4;min-height:16px}
+.act{
+  margin-top:6px;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:800;font-family:inherit;
+  cursor:pointer;border:1px solid rgba(110,140,240,.4);background:rgba(40,60,120,.6);color:#dbe4ff;transition:.15s;line-height:1.3;
+}
+.act:hover{filter:brightness(1.12)}
+.act.own{background:rgba(43,212,176,.18);border-color:rgba(43,212,176,.55);color:#8ff0d8}
+.act.on{background:linear-gradient(135deg,#2bd4b0,#2f8fff);border-color:transparent;color:#04121f}
+.act.trial{background:rgba(255,215,106,.14);border-color:rgba(255,215,106,.5);color:#ffd76a}
+.act.buy{background:rgba(255,154,60,.16);border-color:rgba(255,170,80,.55);color:#ffd08a}
+.act.buy.arm{background:linear-gradient(135deg,#ffb347,#ff4d6d);border-color:transparent;color:#220a12;animation:pulse 1s ease-in-out infinite}
+.act.locked{opacity:.68;color:#9a94b8}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,120,90,.45)}50%{box-shadow:0 0 16px 2px rgba(255,120,90,.75)}}
+.empty{grid-column:1/-1;text-align:center;padding:36px 12px;color:#9db0dd;font-size:14px;line-height:1.8}
+.foot{margin:0;font-size:11.5px;color:#7f92c4;line-height:1.6;text-align:center}
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:rgba(10,16,36,.96);border:1px solid rgba(255,215,106,.5);color:#ffe9b0;
+  border-radius:12px;padding:10px 16px;font-size:13px;max-width:min(560px,90vw);text-align:center;
+  box-shadow:0 8px 26px rgba(0,0,0,.5);transition:.22s;z-index:20;line-height:1.45;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){
+  body{padding:8px 8px 22px}
+  header.shophead{padding:8px 10px;gap:8px;top:4px}
+  .diabox{margin-left:0;padding:4px 10px}
+  .diabox b{font-size:17px}
+  .ownbox{display:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body{padding:6px 8px 18px}
+  .wrap{gap:6px}
+  header.shophead{padding:5px 10px;position:static}
+  .back{padding:5px 10px;font-size:12.5px}
+  h1{font-size:18px}
+  .diabox{padding:3px 9px}
+  .diabox b{font-size:16px}
+  .hint{font-size:11px;padding:5px 9px;line-height:1.45}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px}
+  .pv{height:86px}
+  .pv img{max-height:78px;max-width:82%}
+  .body{padding:6px 8px 8px;gap:2px}
+  .name{font-size:14px}
+  .sub{font-size:10px}
+  .act{padding:5px 7px;font-size:11.5px;margin-top:4px}
+  .foot{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="shophead">
+    <a class="back" href="index.html">← 返回游戏</a>
+    <h1>🛍 皮肤商店</h1>
+    <div class="diabox">💎 <b id="diaNum">0</b><span>当前钻石</span></div>
+    <div class="ownbox" id="ownNum"></div>
+  </header>
+  <p class="hint">每个皮肤可<b>免费体验 1 次</b>（装备后以对应角色开局消耗，本局结束自动换回原版）；永久解锁需 <b>10 💎</b>。钻石通过通关（+5 颗/次）与击败 Boss 宝箱（每局最多 +3 颗）获得；皮肤只改变外观，不影响受击判定与角色属性。</p>
+  <div class="grid" id="grid"><p class="empty">正在读取皮肤配置…</p></div>
+  <p class="foot">装备皮肤后请返回主菜单，选择对应角色（星使 / 焰灵 / 雷卫）开局即可生效；存档保存在当前浏览器。</p>
+</div>
+<div id="toast"></div>
+<script src="skins.js"></script>
+<script>
+'use strict';
+const LS_META='nf_surv_meta_v2', LS_CHAR='nf_surv_char_v1';
+const CHARS={
+  star:{name:'星使',color:'#5cc8ff'},
+  flame:{name:'焰灵',color:'#ff9a3c'},
+  storm:{name:'雷卫',color:'#b07cff'},
+};
+const SKINS=Array.isArray(window.SKINS)?window.SKINS:[];
+const meta={diamonds:3, skins:{}};
+let arm=null, armTimer=0, toastTimer=0;
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function skinState(id){ if(!meta.skins[id]) meta.skins[id]={owned:false, trialUsed:false, equipped:false}; return meta.skins[id]; }
+function saveMeta(){ if(!SKINS.length) return; try{ localStorage.setItem(LS_META, JSON.stringify({diamonds:meta.diamonds, skins:meta.skins})); }catch(e){} }
+function loadMeta(){
+  try{
+    const m=JSON.parse(localStorage.getItem(LS_META));
+    if(m && Number.isFinite(m.diamonds)) meta.diamonds=Math.max(0,Math.floor(m.diamonds));
+    else { meta.diamonds=3; saveMeta(); }
+    meta.skins={};
+    if(m && m.skins && typeof m.skins==='object'){
+      for(const s of SKINS){
+        const v=m.skins[s.id];
+        if(v && typeof v==='object'){
+          const st={owned:!!v.owned, trialUsed:!!v.trialUsed, equipped:!!v.equipped};
+          if(st.equipped && !st.owned && st.trialUsed) st.equipped=false;
+          meta.skins[s.id]=st;
+        }
+      }
+    }
+  }catch(e){ meta.diamonds=3; meta.skins={}; }
+}
+function equipSkin(s){
+  for(const o of SKINS){ if(o.charId===s.charId) skinState(o.id).equipped=false; }
+  skinState(s.id).equipped=true;
+  try{ localStorage.setItem(LS_CHAR, s.charId); }catch(e){}
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ t.classList.remove('show'); toastTimer=0; }, 2600);
+}
+function cardHTML(s){
+  const st=skinState(s.id);
+  const ch=CHARS[s.charId]||{name:s.charId, color:'#7ea8ff'};
+  const trialArmed=st.equipped && !st.owned && !st.trialUsed;
+  const buying=arm && arm.id===s.id && performance.now()<arm.until;
+  let label='', cls='';
+  if(st.owned){
+    if(st.equipped){ label='✓ 已装备 · 点击卸下'; cls='own on'; }
+    else { label='装备'; cls='own'; }
+  }else if(trialArmed){
+    label='免费体验已装备 · 开局消耗（点击取消）'; cls='trial';
+  }else if(!st.trialUsed){
+    label='免费体验 1 次'; cls='trial';
+  }else if(buying){
+    label='再点一次确认 · -'+s.price+'💎'; cls='buy arm';
+  }else if(meta.diamonds>=s.price){
+    label='💎 '+s.price+' 解锁（永久）'; cls='buy';
+  }else{
+    label='💎 '+s.price+' 解锁 · 钻石不足'; cls='buy locked';
+  }
+  const sub=st.owned?'已拥有':(st.trialUsed?'免费体验已用完 · 永久解锁需 '+s.price+' 💎':'免费体验机会未使用');
+  const eq=st.equipped ? ' eq' : '';
+  return '<div class="card'+eq+'" style="--c:'+ch.color+'">'
+    +'<div class="pv"><img src="'+esc(s.src)+'" alt="'+esc(s.name)+'" draggable="false"></div>'
+    +'<div class="body"><div class="name">'+esc(s.name)+' <span class="tag">'+esc(ch.name)+'皮肤</span></div>'
+    +'<div class="sub">'+esc(sub)+'</div>'
+    +'<button class="act '+cls+'" data-id="'+esc(s.id)+'">'+esc(label)+'</button></div></div>';
+}
+function render(){
+  document.getElementById('diaNum').textContent=meta.diamonds;
+  const owned=SKINS.filter(s=>skinState(s.id).owned).length;
+  document.getElementById('ownNum').textContent='已拥有 '+owned+'/'+SKINS.length;
+  const grid=document.getElementById('grid');
+  if(!SKINS.length){
+    grid.innerHTML='<p class="empty">没有读取到皮肤配置。<br>请确认 skins.js 与 shop.html 放在同一个文件夹，并一起上传。</p>';
+    return;
+  }
+  grid.innerHTML=SKINS.map(cardHTML).join('');
+}
+function onClick(id){
+  const s=SKINS.find(x=>x.id===id); if(!s) return;
+  const st=skinState(id), now=performance.now();
+  const ch=CHARS[s.charId]||{name:s.charId};
+  if(st.owned){
+    st.equipped=!st.equipped;
+    if(st.equipped){ equipSkin(s); toast('已装备「'+s.name+'」→ '+ch.name+'，返回游戏选择'+ch.name+'开局'); }
+    else { st.equipped=false; toast('已卸下「'+s.name+'」，'+ch.name+'换回原版形象'); }
+    arm=null; saveMeta(); render(); return;
+  }
+  if(st.equipped && !st.trialUsed){
+    st.equipped=false; arm=null; saveMeta(); toast('已取消「'+s.name+'」免费体验'); render(); return;
+  }
+  if(!st.trialUsed){
+    equipSkin(s); arm=null; saveMeta();
+    toast('已为 '+ch.name+' 装备「'+s.name+'」：返回游戏后以'+ch.name+'开局消耗本次免费体验');
+    render(); return;
+  }
+  // 体验已用完 → 钻石购买（二次确认，防止误扣）
+  if(arm && arm.id===id && now<arm.until){
+    if(meta.diamonds>=s.price){
+      meta.diamonds-=s.price;
+      st.owned=true;
+      equipSkin(s);
+      arm=null;
+      if(armTimer){ clearTimeout(armTimer); armTimer=0; }
+      saveMeta();
+      toast('🎉 已永久解锁「'+s.name+'」并装备到 '+ch.name+'（剩余 💎 '+meta.diamonds+'）');
+      render(); return;
+    }
+    arm=null; toast('💎 钻石不足'); render(); return;
+  }
+  if(meta.diamonds<s.price){
+    toast('💎 钻石不足，还需 '+(s.price-meta.diamonds)+' 颗');
+    return;
+  }
+  arm={id, until:now+3500};
+  if(armTimer) clearTimeout(armTimer);
+  armTimer=setTimeout(()=>{ armTimer=0; if(arm && arm.id===id){ arm=null; render(); } }, 3550);
+  toast('再点一次确认扣除 '+s.price+' 💎');
+  render();
+}
+document.getElementById('grid').addEventListener('click', ev=>{
+  const b=ev.target.closest && ev.target.closest('button[data-id]');
+  if(!b) return;
+  onClick(b.dataset.id);
+});
+loadMeta();
+render();
+</script>
+</body>
+</html>

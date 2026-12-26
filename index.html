@@ -80,6 +80,9 @@ header#hud{
 #skillDock{position:absolute;right:10px;top:46%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}
 #skillDock .btn{width:64px;height:64px;border-radius:50%;padding:4px;white-space:pre-line;text-align:center;line-height:1.1;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.38)}
 #skillDock .btn.ready{animation:bubbleFloat 1.8s ease-in-out infinite,skillReadyPulse 1.15s ease-in-out infinite}
+#skillDock .btn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#skillDock .btn.aiming{animation:none!important;filter:brightness(1.18);box-shadow:0 0 0 3px rgba(126,238,255,.55),0 0 22px rgba(126,238,255,.7)!important}
+#btnThunder.aiming{box-shadow:0 0 0 3px rgba(255,224,102,.55),0 0 22px rgba(255,224,102,.72)!important}
 #skillDock .btn.nuke.ready{animation:bubbleFloat 1.8s ease-in-out infinite,nukePulse 1.15s ease-in-out infinite}
 #skillDock .btn:nth-child(2).ready{animation-delay:.15s,0s}
 #skillDock .btn:nth-child(3).ready{animation-delay:.3s,0s}
@@ -159,27 +162,14 @@ header#hud{
 .skins-title{font-size:12.5px;color:#b8c8ef;font-weight:700;letter-spacing:.5px}
 .skins-title small{font-weight:500;color:#8ea0cc;margin-left:6px}
 .skinrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
-.skincard{
-  flex:0 1 280px;max-width:320px;display:flex;align-items:center;gap:10px;text-align:left;
-  background:rgba(14,21,44,.88);border:1.5px solid rgba(100,130,230,.25);border-radius:12px;
-  padding:8px 10px;cursor:pointer;color:#dbe4ff;font-family:inherit;transition:.15s;
+.shopcard{
+  flex:0 1 420px;max-width:460px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(135deg,rgba(46,36,92,.95),rgba(18,28,60,.95));
+  border:1.5px solid rgba(255,215,106,.42);border-radius:12px;padding:10px 18px;
+  cursor:pointer;color:#fff;font-family:inherit;font-weight:800;font-size:16px;letter-spacing:1px;transition:.15s;
 }
-.skincard:hover{border-color:var(--c);transform:translateY(-1px)}
-.skincard.eq{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px -5px var(--c)}
-.skin-pv{width:58px;height:58px;flex:0 0 58px;border-radius:10px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.10),rgba(10,16,36,.9));display:flex;align-items:center;justify-content:center;overflow:hidden}
-.skin-pv img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.skin-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.skin-info b{font-size:14px;color:#f2f6ff;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.skin-info b em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--c);background:rgba(90,120,220,.16);border:1px solid rgba(100,130,230,.25);border-radius:5px;padding:0 5px}
-.skin-info small{font-size:11px;color:#8ea0cc;line-height:1.35}
-.skin-btn{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:#cfe0ff;background:rgba(40,60,120,.55);border:1px solid rgba(110,140,240,.35);border-radius:7px;padding:3px 8px;align-self:flex-start;line-height:1.3}
-.skincard.own .skin-btn{background:rgba(43,212,176,.18);border-color:rgba(43,212,176,.5);color:#8ff0d8}
-.skincard.on .skin-btn{background:linear-gradient(135deg,#2bd4b0,#2f8fff);border-color:transparent;color:#04121f}
-.skincard.trial .skin-btn{background:rgba(255,215,106,.14);border-color:rgba(255,215,106,.45);color:#ffd76a}
-.skincard.buy .skin-btn{background:rgba(255,154,60,.16);border-color:rgba(255,170,80,.5);color:#ffd08a}
-.skincard.buy.arm .skin-btn{background:linear-gradient(135deg,#ffb347,#ff4d6d);border-color:transparent;color:#220a12;animation:nukePulse 1s ease-in-out infinite}
-.skincard.locked{opacity:.72}
-.skincard.locked .skin-btn{color:#9a94b8}
+.shopcard:hover{border-color:#ffd76a;transform:translateY(-1px);box-shadow:0 0 22px -6px #ffd76a}
+.shopcard .shop-own{font-size:11.5px;color:#9db0dd;font-weight:500;letter-spacing:0}
 .bestline{font-size:12.5px;color:#8ea0cc}
 .bestline b{color:#ffd76a}
 .tips{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:#8093c0}
@@ -297,12 +287,9 @@ header#hud{
   html.mobile-ui .skins-title {font-size:10.5px}
   html.mobile-ui .skins-title small {display:none}
   html.mobile-ui .skinrow {gap:6px;flex-wrap:nowrap}
-  html.mobile-ui .skincard {flex:1 1 0;max-width:none;min-width:0;padding:4px 6px;gap:6px;border-radius:9px}
-  html.mobile-ui .skin-pv {width:38px;height:38px;flex:0 0 38px;border-radius:7px}
-  html.mobile-ui .skin-info b {font-size:11.5px;gap:3px}
-  html.mobile-ui .skin-info b em {font-size:8.5px;padding:0 3px}
-  html.mobile-ui .skin-info small {font-size:9px;line-height:1.25}
-  html.mobile-ui .skin-btn {font-size:9.5px;padding:2px 5px;margin-top:1px}
+  html.mobile-ui .skinrow {gap:6px;flex-wrap:nowrap}
+  html.mobile-ui .shopcard {flex:1 1 auto;max-width:620px;min-height:40px;padding:7px 12px;font-size:13.5px;gap:8px;border-radius:10px}
+  html.mobile-ui .shopcard .shop-own {font-size:10px}
   html.mobile-ui .modecard {flex:1 1 150px;padding:6px 8px;min-height:52px}
   html.mobile-ui .modecard small {font-size:10px}
   html.mobile-ui .upcard {min-height:150px;padding:12px 10px 10px}
@@ -383,6 +370,7 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
   </div>
 </div>
 
+<script src="skins.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -521,11 +509,8 @@ const CHARS=[
   {id:'flame', name:'焰灵', icon:'焰', color:'#ff9a3c', weapon:'aura', desc:'高伤近战 · 伤害 +10%', mods:{might:1.1}},
   {id:'storm', name:'雷卫', icon:'雷', color:'#b07cff', weapon:'lightning', desc:'范围清场 · 冷却 -10%', mods:{cd:0.9}},
 ];
-// 角色皮肤（HD 图外置在 assets/sprites/hd/；加载失败自动回退原版小人）。bbox=[x0,y0,x1,y1] 为 256 图内可见区域
-const SKINS=[
-  {id:'mymelody', name:'美乐蒂', charId:'flame', price:10, src:'assets/sprites/hd/mymelody_256.png', imgW:256, imgH:256, bbox:[16,8,240,248], drawH:40},
-  {id:'kuromi',   name:'库洛米', charId:'storm', price:10, src:'assets/sprites/hd/kuromi_256.png',   imgW:256, imgH:256, bbox:[8,31,248,224],  drawH:36},
-];
+// 角色皮肤配置来自共享 skins.js（index.html 与 shop.html 共用；新增皮肤只改 skins.js + 放图片）
+const SKINS=Array.isArray(window.SKINS)?window.SKINS:[];
 const skinAssets={};
 let skinArmTimer=0;
 function buildSkinOutline(img){
@@ -678,7 +663,7 @@ const ETYPES={
 };
 
 // ---------- 本地存储 ----------
-const LS_BEST='nf_surv_best_v2', LS_BEST_OLD='nf_surv_best_v1', LS_SET='nf_surv_set_v1', LS_META='nf_surv_meta_v2', LS_ENDLESS='nf_surv_endless_v1';
+const LS_BEST='nf_surv_best_v2', LS_BEST_OLD='nf_surv_best_v1', LS_SET='nf_surv_set_v1', LS_META='nf_surv_meta_v2', LS_ENDLESS='nf_surv_endless_v1', LS_CHAR='nf_surv_char_v1';
 const WIN_DIAMOND_REWARD=5;
 const CHEST_DIAMOND_MAX=3; // 每局击败 Boss 开宝箱最多掉 3 颗钻石
 const meta={diamonds:3, skins:{}};
@@ -725,6 +710,10 @@ function loadStore(){
     const s=JSON.parse(localStorage.getItem(LS_SET))||{};
     Sound.muted=!!s.muted;
     if(MODES[s.mode]) state.mode=s.mode;
+  }catch(e){}
+  try{
+    const ci=CHARS.findIndex(c=>c.id===localStorage.getItem(LS_CHAR));
+    if(ci>=0) state.charIdx=ci;
   }catch(e){}
   try{
     const m=JSON.parse(localStorage.getItem(LS_META));
@@ -782,8 +771,8 @@ const state={
   nextEndlessRing:720, diamondReviveUsed:false, reviveBoostDelay:0, reviveBoostT:0,
   endless:false, dashTrails:[], clearInfo:null, awakenGift:false,
   endlessPhase:-1, phaseWarned:false, finalWarned:false, lastHitSrc:'', lastHitDmg:0, killSpawnCredit:0, escapeAng:0,
-  cardArm:-1, cardArmUntil:0, trialSkin:null, skinArm:null,
-  keys:{}, joy:null, aiPhase:0,
+  cardArm:-1, cardArmUntil:0, trialSkin:null, skinArm:null, lastCharPick:null,
+  keys:{}, joy:null, aim:null, aiPhase:0,
   endlessBests:{}, best:null, uid:1, gemCount:0,
 };
 const grid=new Map();
@@ -983,6 +972,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', ()=>tjLeave());
 function startGame(){
+  cancelAim();
   Sound.init();
   tjRunEnd(state.screen==='clear'?'win':'quit');
   finishTrialSkin();
@@ -1016,7 +1006,7 @@ function startGame(){
   state.spawnBudget=0; state.nextElite=curMode().eliteEvery; state.nextWall=90; state.eliteCount=0; state.bossSpawned=false; state.bossCount=0; state.nextBossT=0; state.evIdx=0;
   state.pendingLevels=0; state.choices=[]; state.bossWarned=false; state.joy=null; state.uid=1;
   if(cardArmTimer){ clearTimeout(cardArmTimer); cardArmTimer=0; }
-  state.cardArm=-1; state.cardArmUntil=0;
+  state.cardArm=-1; state.cardArmUntil=0; state.lastCharPick=null;
   // 清空上一局/开局的性能统计，避免开局卡顿被当成持续掉帧而误开低特效
   perf.avgMs=perf.vsyncMs; perf.bad=0; perf.good=0; perf.warm=1.5; perf.bad2=0;
   if(lowFx || renderDpr!==BASE_DPR){ lowFx=false; renderDpr=BASE_DPR; applyRenderDpr(); }
@@ -1027,6 +1017,7 @@ function startGame(){
   Sound.play('ui');
 }
 function toMenu(){
+  cancelAim();
   tjRunEnd('quit');
   finishTrialSkin();
   state.screen='menu';
@@ -1875,11 +1866,12 @@ function currentMoveDir(p){
   return {x:0,y:1};
 }
 function dashDistance(){ return DASH_DIST+(isEndless()?DASH_ENDLESS_EXTRA:0); }
-function castDash(){
+function castDash(dirAng){
   if(state.screen!=='play' || !state.player) return;
   const p=state.player;
   if(p.dashCd>0 || p.dashT>0) return;
-  const dir=currentMoveDir(p);
+  const aimed=(typeof dirAng==='number' && isFinite(dirAng));
+  const dir=aimed?{x:Math.cos(dirAng),y:Math.sin(dirAng)}:currentMoveDir(p);
   const dist=dashDistance();
   const dur=dist/DASH_SPEED;
   p.dashDX=dir.x; p.dashDY=dir.y;
@@ -2083,7 +2075,7 @@ function thunderDamage(){
   const oneShot=Math.ceil(maxBaseHp*hpMul()*1.03);
   return Math.max(linear,oneShot);
 }
-function castThunder(){
+function castThunder(dirAng){
   if(state.screen!=='play' || !state.player) return;
   const p=state.player;
   if(p.thunderCd>0) return;
@@ -2091,7 +2083,9 @@ function castThunder(){
   const full=isEndless();
   const radius=full?THUNDER_RADIUS_FULL:THUNDER_RADIUS;
   const half=full?Math.PI:THUNDER_HALF;
-  const ang=full?Math.atan2(p.dirY,p.dirX):thunderAimAngle(p,radius);
+  // 玩家滑动瞄准的方向优先级最高；点按/键盘仍走原来的自动选敌逻辑
+  const aimed=(typeof dirAng==='number' && isFinite(dirAng));
+  const ang=aimed?dirAng:(full?Math.atan2(p.dirY,p.dirX):thunderAimAngle(p,radius));
   const dmg=thunderDamage();
   const es=state.enemies;
   for(let i=0;i<es.length;i++){
@@ -3818,6 +3812,7 @@ function render(){
   drawEffects();
   drawParticles();
   drawFloats();
+  drawAimPreview();
   ctx.restore();
 
   // 屏幕空间叠加
@@ -5024,6 +5019,63 @@ function drawProjectiles(){
   ctx.restore();
 }
 
+function drawAimArrow(x,y,ux,uy,size,color){
+  const px=-uy, py=ux;
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(x+ux*size, y+uy*size);
+  ctx.lineTo(x-ux*size*0.85+px*size*0.62, y-uy*size*0.85+py*size*0.62);
+  ctx.lineTo(x-ux*size*0.38, y-uy*size*0.38);
+  ctx.lineTo(x-ux*size*0.85-px*size*0.62, y-uy*size*0.85-py*size*0.62);
+  ctx.closePath(); ctx.fill();
+}
+function drawAimPreview(){
+  const a=state.aim, p=state.player;
+  if(!a || !a.active || !p || state.screen!=='play') return;
+  const ang=a.ang, ux=Math.cos(ang), uy=Math.sin(ang);
+  const t=state.realTime;
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  if(a.skill==='dash'){
+    let dist=dashDistance();
+    const lim=MAP_HALF-p.r;
+    // 到达地图边界时截断虚线，与实际位移上限保持一致
+    if(ux>1e-6) dist=Math.min(dist,(lim-p.x)/ux); else if(ux<-1e-6) dist=Math.min(dist,(-lim-p.x)/ux);
+    if(uy>1e-6) dist=Math.min(dist,(lim-p.y)/uy); else if(uy<-1e-6) dist=Math.min(dist,(-lim-p.y)/uy);
+    dist=Math.max(0,dist);
+    const ex=p.x+ux*dist, ey=p.y+uy*dist;
+    const sx=p.x+ux*Math.min(dist,p.r+5), sy=p.y+uy*Math.min(dist,p.r+5);
+    ctx.strokeStyle='rgba(126,238,255,0.92)'; ctx.lineWidth=3;
+    ctx.setLineDash([11,8]); ctx.lineDashOffset=-(t*46)%19;
+    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(ex,ey,10,0,TAU); ctx.stroke();
+    drawAimArrow(p.x+ux*dist*0.72,p.y+uy*dist*0.72,ux,uy,16,'rgba(200,250,255,0.96)');
+    ctx.strokeStyle='rgba(126,238,255,0.55)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r+3,0,TAU); ctx.stroke();
+  }else{
+    const radius=isEndless()?THUNDER_RADIUS_FULL:THUNDER_RADIUS;
+    const half=THUNDER_HALF, a0=ang-half, a1=ang+half;
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.arc(p.x,p.y,radius,a0,a1); ctx.closePath();
+    ctx.fillStyle='rgba(255,224,102,0.10)'; ctx.fill();
+    ctx.strokeStyle='rgba(255,224,102,0.95)'; ctx.lineWidth=3;
+    ctx.setLineDash([13,9]); ctx.lineDashOffset=-(t*42)%22;
+    ctx.beginPath();
+    ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+Math.cos(a0)*radius,p.y+Math.sin(a0)*radius);
+    ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+Math.cos(a1)*radius,p.y+Math.sin(a1)*radius);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x,p.y,radius,a0,a1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(255,248,205,0.82)'; ctx.lineWidth=2.2;
+    ctx.setLineDash([8,7]); ctx.lineDashOffset=-(t*42)%15;
+    ctx.beginPath(); ctx.moveTo(p.x+ux*(p.r+4),p.y+uy*(p.r+4)); ctx.lineTo(p.x+ux*radius*0.9,p.y+uy*radius*0.9); ctx.stroke();
+    ctx.setLineDash([]);
+    drawAimArrow(p.x+ux*radius*0.86,p.y+uy*radius*0.86,ux,uy,17,'rgba(255,244,180,0.98)');
+    ctx.strokeStyle='rgba(255,224,102,0.55)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r+3,0,TAU); ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawEffects(){
   const fx=state.effects;
   ctx.save();
@@ -5274,10 +5326,10 @@ function updateHUD(){
   const end=isEndless();
   db.title=end
     ?'1 闪步（无尽强化）：位移 '+dashDistance()+' 像素，路径留下金色闪电 1 秒（每 0.5 秒 5 点伤害，最高 10 点），落点金色电磁冲击击退并麻痹范围内敌人 1.5 秒，'+DASH_CD+' 秒冷却，位移期间撞怪不掉血'
-    :'1 闪步：向前位移 '+DASH_DIST+' 像素，'+DASH_CD+' 秒冷却，位移期间无敌（撞怪不掉血），落点小范围轻击退并蓝色包裹敌人';
+    :'1 闪步：向前位移 '+DASH_DIST+' 像素，'+DASH_CD+' 秒冷却，位移期间无敌（撞怪不掉血），落点小范围轻击退并蓝色包裹敌人；按住按钮拖动可瞄准方向，松手释放（PC 也可中键或 Shift+右键在画布拖拽）';
   tb.title=end
     ?'2 雷霆全月斩：全圆 360° 范围，半径 '+THUNDER_RADIUS_FULL+'，'+THUNDER_CD+' 秒冷却'
-    :'2 雷霆半月斩：220 半径 180 度半圆逆时针斜劈，'+THUNDER_CD+' 秒冷却';
+    :'2 雷霆半月斩：220 半径 180 度半圆逆时针斜劈，'+THUNDER_CD+' 秒冷却；按住按钮拖动可指定方向（优先于自动选敌），松手释放（PC 也可右键在画布拖拽）';
   mb.title=end
     ?'3 治疗（无尽强化）：立刻回复 '+HEAL_HOT_INIT+' 点，随后每秒 '+HEAL_HOT_AMOUNT+' 点持续 2 秒，共 '+HEAL_HOT_TOTAL+' 点（期间受伤会打断），'+HEAL_CD+' 秒冷却'
     :'3 治疗：'+HEAL_CD+' 秒冷却，回复 '+HEAL_BASE+' 点生命，每级再生额外回复 1 点（单次最高 '+HEAL_BASE_MAX+' 点）';
@@ -5342,14 +5394,14 @@ function menuHTML(){
   const chars=CHARS.map((c,i)=>{
     const cs=skinForChar(c.id);
     const useSkin=cs && skinMenuArmed(cs);
-    return '<button class="charcard'+(i===state.charIdx?' sel':'')+'" data-act="pick-char" data-i="'+i+'" style="--c:'+c.color+'">'
+    return '<button class="charcard'+(i===state.charIdx?' sel':'')+'" data-act="pick-char" data-i="'+i+'" title="单击选择，快速双击直接开始" style="--c:'+c.color+'">'
       +'<div class="cc-ic'+(useSkin?' cc-skin':'')+'">'+(useSkin?'<img src="'+cs.src+'" alt="" draggable="false">':c.icon)+'</div>'
       +'<div class="cc-name">'+c.name+'</div>'
       +'<div class="cc-w">初始武器 · '+WEAPONS[c.weapon].icon+' '+WEAPONS[c.weapon].name+'</div>'
       +'<div class="cc-b">'+esc(c.desc)+'</div>'
       +'</button>';
   }).join('');
-  const skins=SKINS.map(skinCardHTML).join('');
+  const ownedSkins=SKINS.filter(s=>skinState(s.id).owned).length;
   return '<div class="menu">'
     +'<h1 class="logo">暗夜幸存者<small>NIGHTFALL SURVIVORS</small></h1>'
     +'<p class="tag">黑潮涌入，群魔环伺。走位、拾取经验、升级三选一，撑过 <b style="color:#ffd76a">10 分钟</b> 即可通关；通关后可选择进入<b style="color:#ffd76a">无尽模式</b>，继续同一局直到倒下，并解锁主动技能强化！</p>'
@@ -5362,7 +5414,7 @@ function menuHTML(){
     +'</div>'
     +'<div class="modes">'+modes+'</div>'
     +'<div class="chars">'+chars+'</div>'
-    +'<div class="skins"><div class="skins-title">✦ 角色皮肤 <small>永久解锁 '+ (SKINS[0]?SKINS[0].price:10) +' 💎 · 每个皮肤可免费体验 1 次（开局后消耗）</small></div><div class="skinrow">'+skins+'</div></div>'
+    +'<div class="skins"><div class="skins-title">✦ 角色皮肤 <small>已拥有 '+ownedSkins+'/'+SKINS.length+' · 每个皮肤可免费体验 1 次（开局后消耗）</small></div><div class="skinrow"><button class="shopcard" data-act="open-shop" title="打开皮肤商店">🛍 皮肤商店 <span class="shop-own">已拥有 '+ownedSkins+'/'+SKINS.length+'</span></button></div></div>'
     +'<button class="btn primary big" data-act="start">开始生存 ▶</button>'
     +'<div class="bestline">'+bestLine+endLine+'</div>'
     +'<div class="newbie-notice touch-note"><b>手机横屏</b>在画面任意位置按住拖动即可移动（虚拟摇杆），右侧圆形按钮释放 闪步 / 半月斩 / 治疗 / 大招；升级时轻点卡片两次确认（防止走位误选），重掷按钮单击即可。</div>'
@@ -5372,77 +5424,6 @@ function menuHTML(){
     +'<span><b>无尽</b> 通关后可选进入，1 / 2 / 3 技能强化</span>'
     +'<span><b>Esc / P / 空格</b> 暂停</span><span><b>5</b> 终极大招（不到万不得已不要用）</span><span><b>Enter</b> 快速开始</span>'
     +'</div></div>';
-}
-function skinCardHTML(s){
-  const st=skinState(s.id);
-  const ch=CHARS.find(c=>c.id===s.charId);
-  const trialArmed=st.equipped && !st.owned && !st.trialUsed;
-  const owning=st.equipped && st.owned;
-  const buying=state.skinArm && state.skinArm.id===s.id && performance.now()<state.skinArm.until;
-  let label, cls='';
-  if(st.owned){
-    if(st.equipped){ label='✓ 使用中 · 点击换回原版'; cls=' own on eq'; }
-    else { label='装备皮肤'; cls=' own'; }
-  }else if(trialArmed){
-    label='免费体验已装备 · 开局消耗 1 次（点击取消）'; cls=' trial eq';
-  }else if(!st.trialUsed){
-    label='免费体验 1 次'; cls=' trial';
-  }else if(buying){
-    label='再点一次确认 · -'+s.price+'💎'; cls=' buy arm eq';
-  }else if(meta.diamonds>=s.price){
-    label='💎 '+s.price+' 解锁（永久）'; cls=' buy';
-  }else{
-    label='💎 '+s.price+' 解锁 · 钻石不足'; cls=' buy locked';
-  }
-  return '<button class="skincard'+cls+'" data-act="skin" data-id="'+s.id+'" style="--c:'+(ch?ch.color:'#7ea8ff')+'">'
-    +'<span class="skin-pv"><img src="'+s.src+'" alt="'+esc(s.name)+'" draggable="false"></span>'
-    +'<span class="skin-info"><b>'+esc(s.name)+' <em>'+(ch?esc(ch.name):'')+'皮肤</em></b>'
-    +'<small>'+(st.owned?'已拥有':(st.trialUsed?'免费体验已用完 · 永久解锁需 '+s.price+' 💎':'免费体验机会未使用'))+'</small>'
-    +'<span class="skin-btn">'+label+'</span></span>'
-    +'</button>';
-}
-function handleSkinClick(id){
-  const s=skinById(id); if(!s) return;
-  const st=skinState(id), now=performance.now();
-  if(st.owned){
-    st.equipped=!st.equipped;
-    if(st.equipped) equipSkin(s); else st.equipped=false;
-    state.skinArm=null; saveMeta(); Sound.play('ui'); showOverlay(menuHTML());
-    return;
-  }
-  if(st.equipped && !st.trialUsed){
-    // 取消已装备的免费体验
-    st.equipped=false; state.skinArm=null; saveMeta(); Sound.play('ui'); showOverlay(menuHTML());
-    return;
-  }
-  if(!st.trialUsed){
-    equipSkin(s); state.skinArm=null; saveMeta(); Sound.play('ui'); showOverlay(menuHTML());
-    return;
-  }
-  // 体验已用完 → 钻石购买（二次确认，防止误扣）
-  if(state.skinArm && state.skinArm.id===id && now<state.skinArm.until){
-    if(meta.diamonds>=s.price){
-      meta.diamonds-=s.price;
-      st.owned=true;
-      equipSkin(s);
-      state.skinArm=null;
-      saveMeta(); Sound.play('revive'); updateHUD(); showOverlay(menuHTML());
-    }else{
-      state.skinArm=null; showOverlay(menuHTML());
-    }
-    return;
-  }
-  if(meta.diamonds<s.price){ Sound.play('hurt'); return; }
-  state.skinArm={id, until:now+3500};
-  if(skinArmTimer) clearTimeout(skinArmTimer);
-  skinArmTimer=setTimeout(()=>{
-    skinArmTimer=0;
-    if(state.skinArm && state.skinArm.id===id){
-      state.skinArm=null;
-      if(state.screen==='menu'){ showOverlay(menuHTML()); }
-    }
-  }, 3550);
-  Sound.play('ui'); showOverlay(menuHTML());
 }
 function clearHTML(){
   const mode=curMode();
@@ -5536,6 +5517,7 @@ function endHTML(winFlag, info, endlessInfo){
 
 // ---------- 暂停 ----------
 function togglePause(){
+  cancelAim();
   if(state.screen==='play'){
     state.screen='pause';
     state.joy=null;
@@ -5664,10 +5646,143 @@ function canvasPos(ev){
   }
   return {x:(ev.clientX-rect.left)*(W/rect.width), y:(ev.clientY-rect.top)*(H/rect.height)};
 }
+// ---------- 技能滑动瞄准（1 闪步 / 2 雷霆半月斩）----------
+const AIM_DEADZONE=14; // 按钮拖出死区（CSS px）
+const AIM_HYST=12;     // 拖回死区判定
+function skillReady(skill){
+  const p=state.player;
+  if(state.screen!=='play' || !p) return false;
+  if(skill==='dash') return p.dashCd<=0 && p.dashT<=0;
+  if(skill==='thunder') return p.thunderCd<=0;
+  return false;
+}
+function aimReady(skill){ return !state.aim && skillReady(skill); }
+function cancelAim(){
+  const a=state.aim; if(!a) return;
+  state.aim=null;
+  if(a.node) a.node.classList.remove('aiming');
+  const cap=a.cap;
+  if(cap && cap.releasePointerCapture){ try{ if(!cap.hasPointerCapture || cap.hasPointerCapture(a.pid)) cap.releasePointerCapture(a.pid); }catch(e){} }
+}
+function fireAimedSkill(skill, ang){
+  if(skill==='dash') castDash(ang); else castThunder(ang);
+}
+function localClientDelta(dx,dy){
+  // 强制横屏下界面整体顺时针旋转 90°：局部 x 对应屏幕向下，局部 y 对应屏幕向左
+  if(document.documentElement.classList.contains('force-landscape')) return {x:dy,y:-dx};
+  return {x:dx,y:dy};
+}
+function nodeCenter(node){
+  const r=node.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2};
+}
+function updateButtonAim(a, ev){
+  const d=localClientDelta(ev.clientX-a.cx, ev.clientY-a.cy);
+  const dist=Math.hypot(d.x,d.y);
+  if(dist>AIM_DEADZONE) a.ever=true;
+  if(a.ever && dist>AIM_HYST){ a.active=true; a.ang=Math.atan2(d.y,d.x); }
+  else a.active=false;
+  return dist;
+}
+function startButtonAim(skill, node, ev){
+  if(!skillReady(skill)) return;
+  Sound.init();
+  ev.preventDefault(); ev.stopPropagation();
+  cancelAim();
+  const c=nodeCenter(node);
+  state.aim={skill,pid:ev.pointerId,from:'button',node,cap:node,cx:c.x,cy:c.y,active:false,ever:false,ang:0};
+  node.classList.add('aiming');
+  try{ if(node.setPointerCapture) node.setPointerCapture(ev.pointerId); }catch(e){}
+  updateButtonAim(state.aim, ev);
+}
+function finishButtonAim(ev, cancelled){
+  const a=state.aim;
+  if(!a || a.from!=='button' || ev.pointerId!==a.pid) return;
+  if(cancelled){ cancelAim(); return; }
+  const dist=updateButtonAim(a, ev);
+  const ever=a.ever, active=a.active, ang=a.ang, skill=a.skill;
+  cancelAim();
+  if(!ever){ fireAimedSkill(skill, undefined); return; } // 快速点按：沿用原逻辑
+  if(!active || dist<=AIM_HYST) return; // 拖出后又拖回死区：取消释放
+  fireAimedSkill(skill, ang);
+}
+function bindAimButton(node, skill){
+  if(!node) return;
+  let lastUp=-1e9;
+  node.addEventListener('pointerdown', ev=>{
+    if(ev.pointerType==='mouse' && ev.button!==0) return;
+    startButtonAim(skill, node, ev);
+  });
+  node.addEventListener('pointermove', ev=>{
+    const a=state.aim;
+    if(a && a.from==='button' && a.pid===ev.pointerId && a.node===node){ ev.preventDefault(); updateButtonAim(a, ev); }
+  });
+  node.addEventListener('pointerup', ev=>{
+    const a=state.aim;
+    if(a && a.from==='button' && a.pid===ev.pointerId && a.node===node){ ev.preventDefault(); lastUp=performance.now(); finishButtonAim(ev, false); }
+  });
+  node.addEventListener('pointercancel', ev=>{
+    const a=state.aim;
+    if(a && a.from==='button' && a.pid===ev.pointerId && a.node===node){ lastUp=performance.now(); finishButtonAim(ev, true); }
+  });
+  node.addEventListener('lostpointercapture', ev=>{
+    const a=state.aim;
+    if(a && a.from==='button' && a.pid===ev.pointerId && a.node===node) cancelAim();
+  });
+  node.addEventListener('click', ev=>{
+    if(performance.now()-lastUp<800) return; // 已由 pointerup 处理
+    if(ev.detail!==0) return;               // 指针点击一律走 pointerup
+    ev.stopPropagation();
+    if(skill==='dash') castDash(); else castThunder();
+  });
+  node.addEventListener('contextmenu', ev=>ev.preventDefault());
+}
+function canvasAimAngle(ev){
+  const p=state.player; if(!p) return null;
+  const q=canvasPos(ev);
+  const psx=p.x-state.cam.x+W/2, psy=p.y-state.cam.y+H/2;
+  const dx=q.x-psx, dy=q.y-psy, d=Math.hypot(dx,dy);
+  if(d<10) return null; // 指针离玩家太近时保持上一方向，避免抖动
+  return Math.atan2(dy,dx);
+}
+function updateCanvasAim(a, ev){
+  const moved=Math.hypot(ev.clientX-a.startX, ev.clientY-a.startY);
+  if(moved<8) return;
+  const ang=canvasAimAngle(ev);
+  if(ang!==null){ a.ang=ang; a.active=true; }
+}
+function startCanvasAim(skill, ev){
+  if(!aimReady(skill)) return false;
+  Sound.init();
+  ev.preventDefault();
+  if(state.joy && state.joy.pid===ev.pointerId) state.joy=null;
+  cancelAim();
+  state.aim={skill,pid:ev.pointerId,from:'canvas',cap:cv,startX:ev.clientX,startY:ev.clientY,active:false,ang:0};
+  try{ if(cv.setPointerCapture) cv.setPointerCapture(ev.pointerId); }catch(e){}
+  return true;
+}
+function finishCanvasAim(ev, cancelled){
+  const a=state.aim;
+  if(!a || a.from!=='canvas' || ev.pointerId!==a.pid) return;
+  if(!cancelled) updateCanvasAim(a, ev);
+  const fire=!cancelled && a.active;
+  const ang=a.ang, skill=a.skill;
+  cancelAim();
+  if(fire) fireAimedSkill(skill, ang);
+}
 cv.addEventListener('pointerdown', ev=>{
   if(state.screen!=='play') return;
   Sound.init();
   ev.preventDefault();
+  // 电脑端：在画布上直接拖拽瞄准（右键=雷霆半月斩；Shift+右键 / 中键=闪步；左键仍是原摇杆移动）
+  if(ev.pointerType==='mouse'){
+    if(ev.button===2 || ev.button===1){
+      const skill=(ev.button===1 || ev.shiftKey)?'dash':'thunder';
+      startCanvasAim(skill, ev);
+      return;
+    }
+    if(ev.button!==0) return;
+  }
   // 已有手指在控摇杆时忽略额外手指，避免第二根手指按到画面把摇杆抢走/清零
   if(state.joy) return;
   if(cv.setPointerCapture){ try{ cv.setPointerCapture(ev.pointerId); }catch(e){} }
@@ -5675,6 +5790,8 @@ cv.addEventListener('pointerdown', ev=>{
   state.joy={ox:p.x, oy:p.y, dx:0, dy:0, pid:ev.pointerId};
 });
 cv.addEventListener('pointermove', ev=>{
+  const a=state.aim;
+  if(a && a.from==='canvas' && ev.pointerId===a.pid){ updateCanvasAim(a, ev); return; }
   if(!state.joy || ev.pointerId!==state.joy.pid) return;
   const p=canvasPos(ev);
   let dx=p.x-state.joy.ox, dy=p.y-state.joy.oy;
@@ -5686,8 +5803,17 @@ cv.addEventListener('pointermove', ev=>{
 function endJoy(ev){
   if(state.joy && (ev.pointerId===undefined || ev.pointerId===state.joy.pid)) state.joy=null;
 }
-cv.addEventListener('pointerup', endJoy);
-cv.addEventListener('pointercancel', endJoy);
+cv.addEventListener('pointerup', ev=>{
+  const a=state.aim;
+  if(a && a.from==='canvas' && ev.pointerId===a.pid){ finishCanvasAim(ev, false); return; }
+  endJoy(ev);
+});
+cv.addEventListener('pointercancel', ev=>{
+  const a=state.aim;
+  if(a && a.from==='canvas' && ev.pointerId===a.pid){ finishCanvasAim(ev, true); return; }
+  endJoy(ev);
+});
+cv.addEventListener('mousedown', ev=>{ if(ev.button===1) ev.preventDefault(); }); // 阻止中键自动滚动
 cv.addEventListener('contextmenu', ev=>ev.preventDefault());
 
 // 小键盘数字兼容：无论 NumLock 开/关，右侧数字键 0-9 都按数字识别
@@ -5730,13 +5856,13 @@ window.addEventListener('keydown', ev=>{
   if((k==='escape'||k==='p'||k===' ') && !ev.repeat){
     togglePause();
   }else if(k==='5' && !ev.repeat){
-    castNuke();
+    cancelAim(); castNuke();
   }else if(k==='1' && !ev.repeat){
-    castDash();
+    cancelAim(); castDash();
   }else if(k==='2' && !ev.repeat){
-    castThunder();
+    cancelAim(); castThunder();
   }else if(k==='3' && !ev.repeat){
-    castHeal();
+    cancelAim(); castHeal();
   }
 });
 window.addEventListener('keyup', ev=>{
@@ -5744,6 +5870,7 @@ window.addEventListener('keyup', ev=>{
   state.keys[k]=false;
 });
 window.addEventListener('blur', ()=>{
+  cancelAim();
   state.keys={};
   state.joy=null;
   if(state.screen==='play') togglePause();
@@ -5763,11 +5890,21 @@ function handleOverlayAct(t){
       Sound.play('ui');
     }
   }else if(act==='pick-char'){
-    state.charIdx=+t.dataset.i||0;
+    const now=performance.now(), i=+t.dataset.i||0, prev=state.lastCharPick;
+    if(prev && prev.i===i && state.charIdx===i && now-prev.t<=400){
+      // 快速双击当前角色卡：第二下直接开始游戏
+      state.lastCharPick=null;
+      if(IS_TOUCH) tryMobileLandscape();
+      startGame();
+      return;
+    }
+    state.charIdx=i;
+    state.lastCharPick={i, t:now};
+    try{ if(CHARS[i]) localStorage.setItem(LS_CHAR, CHARS[i].id); }catch(e){}
     showOverlay(menuHTML());
     Sound.play('ui');
-  }else if(act==='skin'){
-    handleSkinClick(t.dataset.id);
+  }else if(act==='open-shop'){
+    window.location.href='shop.html';
   }else if(act==='start'){
     if(IS_TOUCH) tryMobileLandscape();
     startGame();
@@ -5822,8 +5959,8 @@ overlayEl.addEventListener('click', ev=>{
   if(performance.now()-ovLastAct<700) return; // 已由 pointerup 触发（含多点触控场景）
   handleOverlayAct(t);
 });
-onTap(el('btnDash'), ()=>castDash());
-onTap(el('btnThunder'), ()=>castThunder());
+bindAimButton(el('btnDash'), 'dash');
+bindAimButton(el('btnThunder'), 'thunder');
 onTap(el('btnHeal'), ()=>castHeal());
 onTap(el('btnNuke'), ()=>castNuke());
 onTap(el('btnPause'), ()=>togglePause());
@@ -5905,6 +6042,7 @@ function frame(now){
   const rawDt=Math.max(0,(now-lastT)/1000); lastT=now;
   let dt=Math.min(rawDt,0.1);
   state.realTime+=dt;
+  if(state.aim && !skillReady(state.aim.skill)) cancelAim();
   const rawMs=Math.min(100,rawDt*1000);
   // 用平滑帧估算屏幕刷新间隔：高负载帧不采信，避免把 vsync 越估越大
   if(rawMs>3 && rawMs<perf.vsyncMs*1.25){
