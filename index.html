@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>暗夜幸存者 · 永夜突围</title>
 <script>
 /* 百度统计（仅正式发布域名 blngo-0.github.io 加载；本地 file:// 与测试副本不加载、不上报） */
@@ -18,6 +19,7 @@ window._hmt = window._hmt || [];
 </script>
 <style>
 *{box-sizing:border-box}
+html{color-scheme:dark}
 html,body{margin:0;height:100%}
 body{
   background:radial-gradient(1200px 700px at 50% -10%,#141e40 0%,#070b18 62%);
@@ -51,7 +53,7 @@ header#hud{
 .bar i{display:block;height:100%;width:100%;border-radius:7px;transition:width .12s linear}
 .bar.hp i{background:linear-gradient(90deg,#ff4d6d,#ff8fa6)}
 .bar.xp i{background:linear-gradient(90deg,#2bd4b0,#5cc8ff);width:0}
-.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.bar span{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .stats{display:flex;gap:6px;flex-wrap:wrap}
 .stat{display:flex;align-items:center;gap:4px;background:rgba(8,12,28,.65);border:1px solid rgba(90,120,220,.18);border-radius:10px;padding:3px 9px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat b{font-size:14px;color:#f2f6ff}
@@ -140,7 +142,7 @@ html.cursor-fx,html.cursor-fx *{cursor:none!important}
 @keyframes bannerAnim{0%{opacity:0;transform:translateY(14px) scale(.96)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 /* ---------- 覆盖层 ---------- */
 #overlay{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;align-items:center;justify-content:center;
   background:rgba(5,8,20,.78);backdrop-filter:blur(4px);padding:14px;overflow:auto;z-index:10;
 }
 #overlay .menu{width:min(860px,100%);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;margin:auto}
@@ -248,7 +250,7 @@ html.cursor-fx,html.cursor-fx *{cursor:none!important}
 .endload span{font-size:12px;background:rgba(20,30,62,.9);border:1px solid var(--c);color:#dfe8ff;border-radius:999px;padding:2px 10px}
 .hidden{display:none!important}
 /* ---------- 玩家昵称弹窗（首次进入填写，仅统计昵称） ---------- */
-#nickModal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.86);backdrop-filter:blur(5px);padding:14px}
+#nickModal{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.86);backdrop-filter:blur(5px);padding:14px}
 #nickModal .nickbox{width:min(420px,100%);background:rgba(14,22,46,.97);border:1.5px solid rgba(110,220,255,.45);border-radius:14px;padding:20px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
 #nickModal h2{margin:0;font-size:20px;letter-spacing:2px;color:#eaf3ff}
 #nickModal p{margin:0;font-size:12.5px;line-height:1.6;color:#9db0dd}
@@ -261,7 +263,7 @@ html.cursor-fx,html.cursor-fx *{cursor:none!important}
 .nick-edit:hover{border-color:#6ff2ff;color:#fff}
 
 /* ---------- 手机 / 横屏适配 ---------- */
-#rotateHint{display:none;position:fixed;inset:0;z-index:99;background:rgba(5,8,20,.97);color:#dbe4ff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:22px;font-weight:800;letter-spacing:2px;padding:24px}
+#rotateHint{display:none;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:99;background:#050814;color:#dbe4ff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:22px;font-weight:800;letter-spacing:2px;padding:24px}
 #rotateHint small{font-size:13px;font-weight:500;color:#9db0dd;letter-spacing:.5px;line-height:1.6;max-width:420px}
 #rotateHint .rhbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 #rotateHint .rhmsg{font-size:12px;font-weight:600;color:#ffd76a;letter-spacing:.5px;min-height:18px;max-width:420px}
@@ -340,6 +342,10 @@ html.mobile-ui:not(.portrait-ok) #btnDash{width:60px;height:60px;right:76px;bott
 html.mobile-ui:not(.portrait-ok) #btnThunder{width:60px;height:60px;right:76px;bottom:74px;font-size:10px}
 html.mobile-ui:not(.portrait-ok) #btnHeal{width:60px;height:60px;right:76px;bottom:148px;font-size:10px}
 html.mobile-ui:not(.portrait-ok) #btnNuke{width:52px;height:52px;right:18px;bottom:190px;font-size:9px}
+/* 手机端 / 低特效模式：技能按钮呼吸光晕改成静态（持续 box-shadow 动画会让部分手机浏览器每帧重绘） */
+html.mobile-ui #skillDock .btn.ready, html.low-fx #skillDock .btn.ready, html.mobile-ui .btn.ready, html.low-fx .btn.ready{animation:none!important}
+html.mobile-ui .btn.skill.ready, html.low-fx .btn.skill.ready{box-shadow:0 0 0 2px rgba(111,242,255,.35),0 0 10px 1px rgba(111,242,255,.45)}
+html.mobile-ui .btn.nuke.ready, html.low-fx .btn.nuke.ready{box-shadow:0 0 0 2px rgba(255,140,100,.4),0 0 10px 1px rgba(255,120,90,.55)}
 /* 手机端 / 低特效模式关闭毛玻璃（backdrop-filter 在部分手机浏览器里每帧重算，会严重掉帧；微信内置浏览器很多版本直接忽略它所以不卡） */
 html.mobile-ui header#hud, html.mobile-ui #bossBar, html.mobile-ui #overlay, html.mobile-ui #nickModal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.mobile-ui header#hud{background:rgba(16,23,46,.9)}
@@ -1260,7 +1266,7 @@ function startGame(){
   if(cardArmTimer){ clearTimeout(cardArmTimer); cardArmTimer=0; }
   state.cardArm=-1; state.cardArmUntil=0; state.lastCharPick=null;
   // 清空上一局/开局的性能统计，避免开局卡顿被当成持续掉帧而误开低特效
-  perf.avgMs=perf.vsyncMs; perf.bad=0; perf.good=0; perf.warm=1.5; perf.bad2=0;
+  perf.avgMs=perf.vsyncMs; perf.bad=0; perf.good=0; perf.warm=0.8; perf.bad2=0;
   if(lowFx || renderDpr!==BASE_DPR){ setLowFx(false); renderDpr=BASE_DPR; applyRenderDpr(); }
   tjRunStart();
   hideOverlay();
@@ -5710,15 +5716,49 @@ function updateLoadout(){
   if(state.nukeFree>0) h+='<div class="lo" style="--c:#ffb347" title="免费湮灭新星 ×1">💥<b>×1</b></div>';
   el('loadout').innerHTML=h;
 }
+function setTxt(node,v){
+  if(!node) return;
+  v=String(v);
+  if(node._t!==v){ node._t=v; node.textContent=v; }
+}
+function setWidth(node,w){
+  if(!node) return;
+  if(node._w!==w){ node._w=w; node.style.width=w; }
+}
+function setDisp(node,show){
+  if(!node) return;
+  const v=show?'':'none';
+  if(node._d!==v){ node._d=v; node.style.display=v; }
+}
+function setDis(node,on){
+  if(!node) return;
+  on=!!on;
+  if(node._dis!==on){ node._dis=on; node.disabled=on; }
+}
+function setReady(node,on){
+  if(!node) return;
+  on=!!on;
+  if(node._rdy!==on){ node._rdy=on; node.classList.toggle('ready',on); }
+}
+function setTitle(node,v){
+  if(!node) return;
+  if(node._ti!==v){ node._ti=v; node.title=v; }
+}
+function setStyle(node,prop,val){
+  if(!node) return;
+  const k='_s_'+prop;
+  if(node[k]!==val){ node[k]=val; node.style[prop]=val; }
+}
 function updateReviveIndicator(){
   const icon=el('reviveIndicator'), status=el('reviveStatus');
   if(!icon || !status || !state.player) return;
   const ready=state.reviveCd<=0;
-  icon.classList.toggle('cooling',!ready);
-  status.textContent=ready?'✓':Math.ceil(state.reviveCd);
-  icon.title=ready
+  const cool=!ready;
+  if(icon._cool!==cool){ icon._cool=cool; icon.classList.toggle('cooling',cool); }
+  setTxt(status, ready?'✓':Math.ceil(state.reviveCd));
+  setTitle(icon, ready
     ?'濒死庇护已就绪：致死时保留 25% 生命并获得 1.8 秒无敌，触发后冷却 '+reviveCdMax()+' 秒'
-    :'濒死庇护冷却中：'+Math.ceil(state.reviveCd)+' 秒后恢复（致死时保留 25% 生命并获得 1.8 秒无敌）';
+    :'濒死庇护冷却中：'+Math.ceil(state.reviveCd)+' 秒后恢复（致死时保留 25% 生命并获得 1.8 秒无敌）');
 }
 function updateHUD(){
   const p=state.player;
@@ -5726,79 +5766,79 @@ function updateHUD(){
   const hpFill=el('hpFill'), hpText=el('hpText'), xpFill=el('xpFill'), xpText=el('xpText');
   if(p){
     const hr=clamp(p.hp/p.maxHp,0,1);
-    hpFill.style.width=(hr*100).toFixed(1)+'%';
-    hpText.textContent=Math.ceil(p.hp)+' / '+p.maxHp;
+    setWidth(hpFill,(hr*100).toFixed(1)+'%');
+    setTxt(hpText,Math.ceil(p.hp)+' / '+p.maxHp);
     const xr=clamp(state.xp/state.xpNeed,0,1);
-    xpFill.style.width=(xr*100).toFixed(1)+'%';
-    xpText.textContent='Lv.'+state.level+'  '+Math.floor(state.xp)+' / '+state.xpNeed;
+    setWidth(xpFill,(xr*100).toFixed(1)+'%');
+    setTxt(xpText,'Lv.'+state.level+'  '+Math.floor(state.xp)+' / '+state.xpNeed);
   }else{
-    hpFill.style.width='100%'; hpText.textContent='100 / 100';
-    xpFill.style.width='0%'; xpText.textContent='Lv.1';
+    setWidth(hpFill,'100%'); setTxt(hpText,'100 / 100');
+    setWidth(xpFill,'0%'); setTxt(xpText,'Lv.1');
   }
-  el('hTime').textContent=fmtTime(state.time);
-  el('hMode').textContent=curMode().name+(state.endless?' · 无尽模式':'');
+  setTxt(el('hTime'),fmtTime(state.time));
+  setTxt(el('hMode'),curMode().name+(state.endless?' · 无尽模式':''));
   const hpEl=el('hPhase');
   if(state.endless && state.screen!=='menu'){
     const ph=endlessPhaseIdx(), info=ENDLESS_PHASES[ph];
-    hpEl.style.display='';
+    setDisp(hpEl,true);
     if(ph<ENDLESS_PHASES.length-1){
-      hpEl.textContent=info.name+' · 下一阶段 '+fmtTime(Math.max(0,info.end-state.time));
+      setTxt(hpEl,info.name+' · 下一阶段 '+fmtTime(Math.max(0,info.end-state.time)));
     }else{
-      hpEl.textContent=info.name+' · 侵蚀 '+endlessErosionRate(state.time/60).toFixed(1)+'%/s · 终末 '+fmtTime(Math.max(0,ENDLESS_HARD_END-state.time));
+      setTxt(hpEl,info.name+' · 侵蚀 '+endlessErosionRate(state.time/60).toFixed(1)+'%/s · 终末 '+fmtTime(Math.max(0,ENDLESS_HARD_END-state.time)));
     }
-    hpEl.style.color=ph===0?'#8fffb0':(ph===1?'#ffd76a':(ph===2?'#ff9a6b':(ph===3?'#ff6b8a':'#c58cff')));
-  }else hpEl.style.display='none';
-  el('hKills').textContent=state.kills;
-  el('hScore').textContent=p?currentScore():0;
-  el('hGold').textContent=state.gold;
-  el('hDiamonds').textContent=meta.diamonds;
+    setStyle(hpEl,'color',ph===0?'#8fffb0':(ph===1?'#ffd76a':(ph===2?'#ff9a6b':(ph===3?'#ff6b8a':'#c58cff'))));
+  }else setDisp(hpEl,false);
+  setTxt(el('hKills'),state.kills);
+  setTxt(el('hScore'),p?currentScore():0);
+  setTxt(el('hGold'),state.gold);
+  setTxt(el('hDiamonds'),meta.diamonds);
   const hb=el('hBuff');
-  if(state.speedBuff>0){ hb.style.display=''; el('hBuffT').textContent='加速 '+state.speedBuff.toFixed(1)+'s'; }
-  else hb.style.display='none';
+  if(state.speedBuff>0){ setDisp(hb,true); setTxt(el('hBuffT'),'加速 '+state.speedBuff.toFixed(1)+'s'); }
+  else setDisp(hb,false);
   const nb=el('btnNuke');
   if(state.screen==='play'||state.screen==='pause'||state.screen==='levelup'){
-    if(state.nukeFree>0){ nb.textContent='5\n免费×'+state.nukeFree; nb.disabled=false; nb.classList.add('ready'); }
-    else if(state.nukeCd>0){ nb.textContent='5\n'+Math.ceil(state.nukeCd)+'s'; nb.disabled=true; nb.classList.remove('ready'); }
-    else if(state.gold<state.nukePrice){ nb.textContent='5\n'+state.nukePrice+'🪙'; nb.disabled=true; nb.classList.remove('ready'); }
-    else { nb.textContent='5\n大招'; nb.disabled=false; nb.classList.add('ready'); }
+    if(state.nukeFree>0){ setTxt(nb,'5\n免费×'+state.nukeFree); setDis(nb,false); setReady(nb,true); }
+    else if(state.nukeCd>0){ setTxt(nb,'5\n'+Math.ceil(state.nukeCd)+'s'); setDis(nb,true); setReady(nb,false); }
+    else if(state.gold<state.nukePrice){ setTxt(nb,'5\n'+state.nukePrice+'🪙'); setDis(nb,true); setReady(nb,false); }
+    else { setTxt(nb,'5\n大招'); setDis(nb,false); setReady(nb,true); }
   }else{
-    nb.textContent='5\n大招'; nb.disabled=true; nb.classList.remove('ready');
+    setTxt(nb,'5\n大招'); setDis(nb,true); setReady(nb,false);
   }
   const db=el('btnDash'), tb=el('btnThunder'), mb=el('btnHeal');
   const end=isEndless();
-  db.title=end
+  setTitle(db, end
     ?'1 闪步（无尽强化）：位移 '+dashDistance()+' 像素，路径留下金色闪电 1 秒（每 0.5 秒 5 点伤害，最高 10 点），落点金色电磁冲击击退并麻痹范围内敌人 1.5 秒，'+DASH_CD+' 秒冷却，位移期间撞怪不掉血'
-    :'1 闪步：向前位移 '+DASH_DIST+' 像素，'+DASH_CD+' 秒冷却，位移期间无敌（撞怪不掉血），落点小范围轻击退并蓝色包裹敌人；按住按钮拖动可瞄准方向，松手释放（PC 也可中键或 Shift+右键在画布拖拽）';
-  tb.title=end
+    :'1 闪步：向前位移 '+DASH_DIST+' 像素，'+DASH_CD+' 秒冷却，位移期间无敌（撞怪不掉血），落点小范围轻击退并蓝色包裹敌人；按住按钮拖动可瞄准方向，松手释放（PC 也可中键或 Shift+右键在画布拖拽）');
+  setTitle(tb, end
     ?'2 雷霆全月斩：全圆 360° 范围，半径 '+THUNDER_RADIUS_FULL+'，'+THUNDER_CD+' 秒冷却'
-    :'2 雷霆半月斩：220 半径 180 度半圆逆时针斜劈，'+THUNDER_CD+' 秒冷却；按住按钮拖动可指定方向（优先于自动选敌），松手释放（PC 也可右键在画布拖拽）';
-  mb.title=end
+    :'2 雷霆半月斩：220 半径 180 度半圆逆时针斜劈，'+THUNDER_CD+' 秒冷却；按住按钮拖动可指定方向（优先于自动选敌），松手释放（PC 也可右键在画布拖拽）');
+  setTitle(mb, end
     ?'3 治疗（无尽强化）：立刻回复 '+HEAL_HOT_INIT+' 点，随后每秒 '+HEAL_HOT_AMOUNT+' 点持续 2 秒，共 '+HEAL_HOT_TOTAL+' 点（期间受伤会打断），'+HEAL_CD+' 秒冷却'
-    :'3 治疗：'+HEAL_CD+' 秒冷却，回复 '+HEAL_BASE+' 点生命，每级再生额外回复 1 点（单次最高 '+HEAL_BASE_MAX+' 点）';
+    :'3 治疗：'+HEAL_CD+' 秒冷却，回复 '+HEAL_BASE+' 点生命，每级再生额外回复 1 点（单次最高 '+HEAL_BASE_MAX+' 点）');
   if(state.screen==='play' && p){
-    if(p.dashCd>0){ db.textContent='1\n'+p.dashCd.toFixed(1)+'s'; db.disabled=true; db.classList.remove('ready'); }
-    else { db.textContent='1\n闪步'; db.disabled=false; db.classList.add('ready'); }
-    if(p.thunderCd>0){ tb.textContent='2\n'+p.thunderCd.toFixed(1)+'s'; tb.disabled=true; tb.classList.remove('ready'); }
-    else { tb.textContent='2\n'+(end?'全月':'半月'); tb.disabled=false; tb.classList.add('ready'); }
-    if(p.healCd>0){ mb.textContent='3\n'+p.healCd.toFixed(1)+'s'; mb.disabled=true; mb.classList.remove('ready'); }
-    else { mb.textContent=end?'3\n回血+'+HEAL_HOT_TOTAL:'3\n治疗+'+healAmount(); mb.disabled=false; mb.classList.add('ready'); }
+    if(p.dashCd>0){ setTxt(db,'1\n'+p.dashCd.toFixed(1)+'s'); setDis(db,true); setReady(db,false); }
+    else { setTxt(db,'1\n闪步'); setDis(db,false); setReady(db,true); }
+    if(p.thunderCd>0){ setTxt(tb,'2\n'+p.thunderCd.toFixed(1)+'s'); setDis(tb,true); setReady(tb,false); }
+    else { setTxt(tb,'2\n'+(end?'全月':'半月')); setDis(tb,false); setReady(tb,true); }
+    if(p.healCd>0){ setTxt(mb,'3\n'+p.healCd.toFixed(1)+'s'); setDis(mb,true); setReady(mb,false); }
+    else { setTxt(mb,end?'3\n回血+'+HEAL_HOT_TOTAL:'3\n治疗+'+healAmount()); setDis(mb,false); setReady(mb,true); }
   }else{
-    db.textContent='1\n闪步'; db.disabled=true; db.classList.remove('ready');
-    tb.textContent='2\n半月'; tb.disabled=true; tb.classList.remove('ready');
-    mb.textContent='3\n治疗+10'; mb.disabled=true; mb.classList.remove('ready');
+    setTxt(db,'1\n闪步'); setDis(db,true); setReady(db,false);
+    setTxt(tb,'2\n半月'); setDis(tb,true); setReady(tb,false);
+    setTxt(mb,'3\n治疗+10'); setDis(mb,true); setReady(mb,false);
   }
-  el('btnPause').textContent=state.screen==='pause'?'▶ 继续':'⏸ 暂停';
-  el('btnSound').textContent=Sound.muted?'🔇 静音':'🔊 音效';
+  setTxt(el('btnPause'),state.screen==='pause'?'▶ 继续':'⏸ 暂停');
+  setTxt(el('btnSound'),Sound.muted?'🔇 静音':'🔊 音效');
   const bb=el('bossBar');
   const bsAlive=[];
   if(state.screen!=='menu'){ const es=state.enemies; for(let i=0;i<es.length;i++){ if(!es[i].dead && es[i].kind==='boss') bsAlive.push(es[i]); } }
   if(bsAlive.length){
     let hp=0, mx=0; for(let i=0;i<bsAlive.length;i++){ hp+=bsAlive[i].hp; mx+=bsAlive[i].maxHp; }
-    bb.classList.remove('hidden');
-    el('bossName').textContent=ETYPES.boss.name+(bsAlive.length>1?' ×'+bsAlive.length:'');
-    el('bossFill').style.width=(clamp(hp/mx,0,1)*100).toFixed(1)+'%';
+    if(bb._hid!==false){ bb._hid=false; bb.classList.remove('hidden'); }
+    setTxt(el('bossName'),ETYPES.boss.name+(bsAlive.length>1?' ×'+bsAlive.length:''));
+    setWidth(el('bossFill'),(clamp(hp/mx,0,1)*100).toFixed(1)+'%');
   }else{
-    bb.classList.add('hidden');
+    if(bb._hid!==true){ bb._hid=true; bb.classList.add('hidden'); }
   }
 }
 
@@ -6593,9 +6633,9 @@ function frame(now){
       perf.avgMs+=(ms-perf.avgMs)*0.08;
       // 极端掉帧：先降到 1.5x，仍持续 >30ms 再降到 1x（保留中间档位，避免画质断崖）
       if(renderDpr>1){
-        if(perf.avgMs>30) perf.bad2++;
+        if(perf.avgMs>24) perf.bad2++;
         else perf.bad2=Math.max(0,perf.bad2-1);
-        if(perf.bad2>=15){ renderDpr=1; applyRenderDpr(); perf.bad2=0; }
+        if(perf.bad2>=10){ renderDpr=1; applyRenderDpr(); perf.bad2=0; }
       }
       // 退出阈值随屏幕刷新率调整：60Hz 满帧约 16.7ms，固定 16.5ms 会导致永远无法恢复完整画质
       // 不再要求场上怪物 <300：怪多但帧率达标时也能恢复完整画质（子弹贴纸等不再被永久简化）
@@ -6625,7 +6665,7 @@ function frame(now){
   }
   render();
   drawCursorFx();
-  if(now>=perf.hudNext){ updateHUD(); perf.hudNext=now+90; }
+  if(now>=perf.hudNext){ updateHUD(); perf.hudNext=now+(IS_TOUCH?150:90); }
   requestAnimationFrame(frame);
 }
 
