@@ -524,7 +524,7 @@ const Sound={
     if(this.muted) return;
     this.init(); if(!this.ctx) return;
     const now=performance.now();
-    const gap={hit:45,pop:40,gem:35,coin:40,eshoot:130,eslash:120,shoot:60,zap:70,flame:140,frost:120,boom:80,orbit:90,hurt:120,die:30,spear:100,mine:110,prism:120,shield:180,dash:80,thunder:220,diamond:230}[name]||0;
+    const gap={hit:45,pop:40,gem:35,coin:40,eshoot:130,eslash:120,shoot:60,zap:70,flame:140,frost:120,boom:80,orbit:90,hurt:120,die:30,spear:100,mine:110,prism:120,shield:180,dash:80,thunder:220,diamond:230,exec:90}[name]||0;
     if(gap && this.last[name] && now-this.last[name]<gap) return;
     this.last[name]=now;
     switch(name){
@@ -552,6 +552,7 @@ const Sound={
       case 'diamond': [1319,1568,2093].forEach((f,i)=>this.tone(f,f,0.12,'sine',0.06,i*0.055)); this.tone(659,1319,0.2,'triangle',0.035,0.015); break;
       case 'dash':   this.tone(520,1250,0.12,'triangle',0.06); this.tone(190,120,0.08,'sine',0.04,0.02); break;
       case 'thunder':this.tone(1300,160,0.24,'sawtooth',0.085); this.tone(180,55,0.32,'square',0.075,0.02); break;
+      case 'exec':   this.tone(1760,880,0.07,'square',0.065); this.tone(1100,2200,0.09,'sawtooth',0.035,0.02); this.tone(170,60,0.16,'triangle',0.1,0.01); break;
       case 'revive': [392,523,659,784].forEach((f,i)=>this.tone(f,f,0.2,'triangle',0.11,i*0.08)); break;
       case 'deny':   this.tone(170,120,0.12,'square',0.07); break;
       case 'nuke':   this.tone(95,32,0.9,'sawtooth',0.2); this.tone(150,45,0.6,'square',0.1,0.02); this.tone(70,28,1.1,'triangle',0.14,0.08); this.tone(2200,500,0.35,'sine',0.05,0.04); break;
@@ -980,7 +981,7 @@ const state={
   level:1, xp:0, xpNeed:7, kills:0,
   player:null,
   enemies:[], projectiles:[], mines:[], wells:[], spikes:[], chests:[], gems:[], hearts:[], particles:[], floats:[], effects:[], diamondDrops:[], diamondQueue:[],
-  cam:{x:0,y:0}, flash:0, hitstop:0,
+  cam:{x:0,y:0}, flash:0, hitstop:0, goldFlash:0, shakeT:0, shakeMag:0,
   spawnBudget:0, nextElite:75, nextWall:90, eliteCount:0, bossSpawned:false, bossCount:0, nextBossT:0, evIdx:0,
   pendingLevels:0, choices:[], bossWarned:false, gold:0, nukeCd:0, streak:0, streakT:-99, coins:[], dust:null, bossDiamondDrops:0, bossKills:0,
   reviveCd:0, nukeFree:0, heartTimer:0, ebullets:[], fireflies:null,
@@ -1066,7 +1067,7 @@ function addFloat(x,y,text,color,size){
 }
 
 // ---------- 背景瓦片 ----------
-let groundPattern=null, vigGrad=null, hurtGrad=null;
+let groundPattern=null, vigGrad=null, hurtGrad=null, goldGrad=null;
 function buildGround(){
   // 纯草丛背景：整块地面只有深浅草叶与草丛纹理，没有任何圆点 / 亮斑 / 花 / 蘑菇 / 石块
   const T=384, c=document.createElement('canvas'); c.width=T; c.height=T;
@@ -1116,12 +1117,14 @@ function buildGround(){
   buildVignette();
 }
 function buildVignette(){
-  if(!ctx || !ctx.createRadialGradient){ vigGrad=null; hurtGrad=null; return; }
+  if(!ctx || !ctx.createRadialGradient){ vigGrad=null; hurtGrad=null; goldGrad=null; return; }
   const cx=W/2, cy=H/2, R=Math.max(W,H)*0.62;
   vigGrad=ctx.createRadialGradient(cx,cy,R*0.42,cx,cy,R);
   vigGrad.addColorStop(0,'rgba(0,0,0,0)'); vigGrad.addColorStop(1,'rgba(0,0,0,0.45)');
   hurtGrad=ctx.createRadialGradient(cx,cy,R*0.25,cx,cy,R*0.82);
   hurtGrad.addColorStop(0,'rgba(255,40,80,0)'); hurtGrad.addColorStop(1,'rgba(255,40,80,0.6)');
+  goldGrad=ctx.createRadialGradient(cx,cy,R*0.26,cx,cy,R*0.92);
+  goldGrad.addColorStop(0,'rgba(255,224,102,0)'); goldGrad.addColorStop(0.62,'rgba(255,224,102,0.16)'); goldGrad.addColorStop(1,'rgba(255,236,150,0.85)');
 }
 
 function buildDust(){
@@ -1251,7 +1254,7 @@ function startGame(){
   state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.chests=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
   state.diamondDrops=[]; state.diamondQueue=[]; state.bossDiamondDrops=0; state.bossKills=0;
   grid.clear();
-  state.cam.x=0; state.cam.y=0; state.flash=0; state.hitstop=0; state.gold=0; state.nukeCd=0; state.streak=0; state.streakT=-99;
+  state.cam.x=0; state.cam.y=0; state.flash=0; state.hitstop=0; state.goldFlash=0; state.shakeT=0; state.shakeMag=0; state.gold=0; state.nukeCd=0; state.streak=0; state.streakT=-99;
   state.reviveCd=0; state.nukeFree=1; state.heartTimer=14;
   state.nukeSplash=0; state.nukeEchoes=[]; state.nukePrice=NUKE_BASE; state.speedBuff=0;
   state.bossShotCd=0; state.bossShotTurn=0; state.spawnQueue=[]; state.ringWaves=[];
@@ -1279,6 +1282,7 @@ function toMenu(){
   tjRunEnd('quit');
   finishTrialSkin();
   state.screen='menu';
+  state.goldFlash=0; state.shakeT=0; state.shakeMag=0;
   state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.chests=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
   state.spawnQueue=[]; state.ringWaves=[]; state.windTrails=[];
   state.player=null; state.joy=null; state.speedBuff=0;
@@ -1976,13 +1980,6 @@ function upgradeFlash(c,maxLv){
   if(c.lv===maxLv-1) return 'purple';
   return '';
 }
-function awakenLockNote(c){
-  if(c.lv!==4) return '';
-  if(canAwakenNow()) return '';
-  if(state.time<AWAKEN_ONE_T) return '\n（Lv.5 满级将在 5:00 解锁：可先满级 1 个技能，7:00 后不限数量）';
-  if(hasMaxedSkill(state.player)) return '\n（已有 1 个满级技能，7:00 后可继续满级更多技能）';
-  return '';
-}
 function choiceInfo(c){
   const p=state.player;
   if(c.type==='weapon-new'){
@@ -1991,11 +1988,10 @@ function choiceInfo(c){
   }
   if(c.type==='weapon-up'){
     const def=WEAPONS[c.id], w=p.weapons.find(x=>x.id===c.id);
-    const lockNote=awakenLockNote(c);
     return {
       icon:def.icon,color:def.color,title:def.name,
       tag:'武器强化 Lv.'+w.lv+' → Lv.'+c.lv,lv:c.lv,max:def.maxLv,
-      desc:describeSkill(def.desc(def.get(c.lv)),def.maxLv,WEAPON_AWAKEN[c.id])+lockNote,
+      desc:describeSkill(def.desc(def.get(c.lv)),def.maxLv,WEAPON_AWAKEN[c.id]),
       flash:upgradeFlash(c,def.maxLv),
     };
   }
@@ -2005,11 +2001,10 @@ function choiceInfo(c){
   }
   if(c.type==='passive-up'){
     const def=PASSIVES[c.id], cur=p.passives[c.id];
-    const lockNote=awakenLockNote(c);
     return {
       icon:def.icon,color:'#7fe3a0',title:def.name,
       tag:'被动强化 Lv.'+cur+' → Lv.'+c.lv,lv:c.lv,max:def.maxLv,
-      desc:describeSkill(def.desc,def.maxLv,PASSIVE_AWAKEN[c.id])+lockNote,
+      desc:describeSkill(def.desc,def.maxLv,PASSIVE_AWAKEN[c.id]),
       flash:upgradeFlash(c,def.maxLv),
     };
   }
@@ -2438,14 +2433,30 @@ function castThunder(dirAng){
   const ang=aimed?dirAng:(full?Math.atan2(p.dirY,p.dirX):thunderAimAngle(p,radius));
   const dmg=thunderDamage();
   const es=state.enemies;
+  let slain=0, execFx=0, execTxt=0;
   for(let i=0;i<es.length;i++){
     const e=es[i]; if(e.dead) continue;
     const dx=e.x-p.x, dy=e.y-p.y;
     if(inThunderSector(dx,dy,e.r,ang,radius,half)){
+      const ex=e.x, ey=e.y, er=e.r, wasNormal=(e.kind==='normal');
       damageEnemy(e,dmg,{num:true,kb:240,noCrit:true,skillMight:true});
-      if(!e.dead && e.kind==='normal' && e.hp<=e.maxHp*THUNDER_EXECUTE){
-        killEnemy(e);
-        addFloat(e.x,e.y-e.r-8,'斩杀','#ffe066',14);
+      let cut=false;
+      // 残血（≤20% 最大生命）的直接斩杀（普通怪通常会被半月斩一击击杀，这里也覆盖高血量/特殊情况下残留的怪）
+      if(!e.dead && e.kind==='normal' && e.hp<=e.maxHp*THUNDER_EXECUTE){ killEnemy(e); cut=true; }
+      if(e.dead || cut){
+        slain++;
+        if(wasNormal){
+          // 斩杀打击感：交叉金色斩痕 + 金色冲击环 + 碎光 + 大号「斩杀!」金字
+          if(execTxt<6){ execTxt++; addFloat(ex,ey-er-12,'斩杀!','#ffe066',19); }
+          if(execFx<10){
+            execFx++;
+            state.effects.push({kind:'execmark',x:ex,y:ey,ang:Math.random()*0.9-0.45,life:0.2,dur:0.2});
+            state.effects.push({kind:'ring',x:ex,y:ey,r0:7,r1:50,life:0.24,dur:0.24,color:'#ffe066',width:5});
+            if(execFx<=4) state.effects.push({kind:'nova',x:ex,y:ey,r0:4,r1:38,life:0.18,dur:0.18,color:'#fff2b0'});
+            burst(ex,ey,'#ffe066',12,240);
+            burst(ex,ey,'#ffffff',4,300);
+          }
+        }
       }
     }
   }
@@ -2453,6 +2464,15 @@ function castThunder(dirAng){
   for(let k=-3;k<=3;k++){
     const a=ang+k*half/3;
     burst(p.x+Math.cos(a)*radius*0.42,p.y+Math.sin(a)*radius*0.42,'#fff0a0',4,160);
+  }
+  if(slain>0){
+    // 斩击命中反馈：顿帧 + 轻微镜头震动 + 金色边缘闪光 + 斩击音效
+    const ek=Math.min(1, slain/3);
+    state.hitstop=Math.max(state.hitstop, 0.035+0.025*ek);
+    state.shakeT=Math.max(state.shakeT, 0.2);
+    state.shakeMag=Math.max(state.shakeMag, 5+4*ek);
+    state.goldFlash=Math.max(state.goldFlash, 0.26+0.14*ek);
+    Sound.play('exec');
   }
   applyActiveCooldown(p,'thunderCd',THUNDER_CD);
   Sound.play('thunder');
@@ -3248,6 +3268,8 @@ function update(dt){
   const kk=1-Math.exp(-dt*9);
   state.cam.x+=(tx-state.cam.x)*kk; state.cam.y+=(ty-state.cam.y)*kk;
   state.flash=Math.max(0,state.flash-dt*2.2);
+  state.goldFlash=Math.max(0,state.goldFlash-dt*3.2);
+  if(state.shakeT>0){ state.shakeT=Math.max(0,state.shakeT-dt); if(state.shakeT<=0) state.shakeMag=0; }
 
   // 时间事件（环形合围加密为 6 次：2:15 / 3:45 / 5:30 / 7:00 / 8:30 / 9:45；5:00 开放单技能满级、7:00 解除满级数量限制）
   const evs=[
@@ -3261,10 +3283,8 @@ function update(dt){
     [225, ()=>startRingWave(0)],
     [240, ()=>showBanner('影狼出没','新敌人：影狼 — 速度极快，甩不掉！')],
     [300, ()=>{ spawnBoss(); state.awakenGift=true; }],
-    [303, ()=>{ if(!isEndless()) showBanner('满级解锁','5:00 已到：可先将 1 个技能升至 Lv.5 满级，7:00 后不限数量！', true); }],
     [330, ()=>startRingWave(1)],
     [420, ()=>startRingWave(1)],
-    [423, ()=>{ if(!isEndless()) showBanner('满级解禁','7:00 已到：Lv.5 满级不再限数量，全力觉醒冲刺！', true); }],
     [510, ()=>startRingWave(2)],
     [585, ()=>startRingWave(2)],
   ];
@@ -4064,6 +4084,7 @@ function win(){
   meta.diamonds+=WIN_DIAMOND_REWARD;
   saveMeta();
   state.clearInfo=info;
+  state.goldFlash=0; state.shakeT=0; state.shakeMag=0;
   state.screen='clear';
   updateHUD();
   showOverlay(clearHTML());
@@ -4103,6 +4124,7 @@ function lose(){
   if(state.screen!=='play') return;
   tjRunEnd('lose');
   finishTrialSkin();
+  state.goldFlash=0; state.shakeT=0; state.shakeMag=0;
   state.screen='lose';
   const rec={time:state.time, kills:state.kills, level:state.level, score:currentScore(), char:state.charIdx};
   const info=saveBest(rec);
@@ -4116,7 +4138,13 @@ function render(){
   ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
   ctx.fillStyle='#080b16'; ctx.fillRect(0,0,W,H);
   const cam=state.cam;
-  const ox=Math.round(W/2-cam.x), oy=Math.round(H/2-cam.y);
+  let shx=0, shy=0;
+  if(state.shakeT>0 && state.shakeMag>0){
+    const k=Math.min(1,state.shakeT/0.18), tt=state.realTime*95;
+    shx=Math.sin(tt*1.7)*state.shakeMag*k;
+    shy=Math.cos(tt*2.3)*state.shakeMag*k*0.75;
+  }
+  const ox=Math.round(W/2-cam.x+shx), oy=Math.round(H/2-cam.y+shy);
   ctx.save();
   ctx.translate(ox,oy);
   // 地面
@@ -4179,6 +4207,7 @@ function render(){
 
   // 屏幕空间叠加
   if(vigGrad){ ctx.fillStyle=vigGrad; ctx.fillRect(0,0,W,H); }
+  if(state.goldFlash>0 && goldGrad){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.min(1,state.goldFlash); ctx.fillStyle=goldGrad; ctx.fillRect(0,0,W,H); ctx.restore(); }
   if(state.flash>0 && hurtGrad){ ctx.save(); ctx.globalAlpha=Math.min(1,state.flash); ctx.fillStyle=hurtGrad; ctx.fillRect(0,0,W,H); ctx.restore(); }
   if(state.player && state.screen!=='menu' && hurtGrad){
     const hr=state.player.hp/state.player.maxHp;
@@ -5575,6 +5604,17 @@ function drawEffects(){
       ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(f.len,0); ctx.stroke();
       ctx.strokeStyle='#ffffff'; ctx.lineWidth=Math.max(2,f.width*0.28);
       ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(f.len,0); ctx.stroke();
+      ctx.restore();
+    }else if(f.kind==='execmark'){
+      const k=Math.max(0,f.life/f.dur);
+      const len=22*(1.55-0.55*k);
+      ctx.save();
+      ctx.translate(f.x,f.y); ctx.rotate(f.ang||0);
+      ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
+      ctx.globalAlpha=k*0.4; ctx.strokeStyle='#ffe066'; ctx.lineWidth=10;
+      ctx.beginPath(); ctx.moveTo(-len*1.15,-len*0.62); ctx.lineTo(len*1.15,len*0.62); ctx.moveTo(len*1.15,-len*0.62); ctx.lineTo(-len*1.15,len*0.62); ctx.stroke();
+      ctx.globalAlpha=k; ctx.strokeStyle='#fff8ce'; ctx.lineWidth=4.5;
+      ctx.beginPath(); ctx.moveTo(-len,-len*0.55); ctx.lineTo(len,len*0.55); ctx.moveTo(len,-len*0.55); ctx.lineTo(-len,len*0.55); ctx.stroke();
       ctx.restore();
     }else if(f.kind==='crescent'){
       const ease=1-(1-t)*(1-t);
