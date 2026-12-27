@@ -1,6 +1,6 @@
 # 暗夜幸存者 · 永夜突围
 
-纯 HTML 动作生存小游戏（幸存者类），**无需联网、无需服务器**，双击 `push/index.html` 用浏览器打开即玩。正式版已内置角色皮肤与「🛍 皮肤商店」（角色皮肤：美乐蒂（焰灵）/ 库洛米（雷卫）/ 大眼蛙（星使）/ 帕恰狗（雷卫）；电脑端鼠标皮肤：星辉指针默认 + 魔法杖 / 闪电可解锁），皮肤名单在 `push/skins.js`、图片在 `push/assets/sprites/hd/`；上传时把 `push/` 里的 `index.html`、`shop.html`、`skins.js`、`assets/` 一起放到仓库根目录即可；所有要上架的内容都固定放在 `push/` 文件夹。
+纯 HTML 动作生存小游戏（幸存者类），**无需联网、无需服务器**，双击 `index.html` 用浏览器打开即玩。正式版已内置角色皮肤与「🛍 皮肤商店」（角色皮肤：美乐蒂（焰灵）/ 库洛米（雷卫）/ 大眼蛙（星使）/ 帕恰狗（雷卫）；电脑端鼠标皮肤：星辉指针默认 + 魔法杖 / 闪电可解锁），皮肤名单在 `skins.js`、图片在 `assets/sprites/hd/`。**2026-12-27 起原来的 `push/` 子目录已合并进本目录**：`survivors/` 根目录就是正式版唯一一份，也是 GitHub Pages 发布内容，直接改这里再 commit + push 即可。
 
 - 大量敌人包围 · 武器全自动攻击 · 升级三选一 · 存活 10 分钟获胜
 
@@ -19,7 +19,7 @@
 - 首领与怪潮：会追击、突进、空心环与逐发弹幕的深渊统领，多只首领补位机制
 - 高密度战场：环形合围、两个动态逃生缺口、影狼、咒术师与多种特殊变异怪
 - 访问统计（百度统计）：仅在正式发布域名 `blngo-0.github.io` 加载百度统计 `hm.js`（站点 ID `465bf96f465ba1fe57cc87f6b4dcb098`），本地 `file://` 与测试副本不上报。进入页面自动记 PV/UV；自定义事件「行为分析 → 事件分析」：`game/start`（开局：`m`模式 `c`角色 `s`皮肤 `t`是否触屏）、`game/end`（真实结束一局：`r`=win/lose/quit、`m`、`c`、`s`、`d`实际耗时秒、`t`游戏内秒、`l`等级、`k`击杀、`e`是否无尽；事件数值=游戏内时长秒）、`game/leave`（页面隐藏/离开：`d`停留秒、`run`是否正在玩、`t`当前局耗时；事件数值=停留秒）。同一局结束事件去重，无尽模式在最终结束时才记 `end`；仅看汇总趋势，单局逐条记录需另接后端。
-- 玩家昵称统计（仅昵称，不记录 IP）：首次打开弹出「请输入游戏昵称」，只要求填一个昵称（最多 16 个字，不写用途说明），填好即可开始；昵称保存在本机浏览器（`nf_surv_nick_v1`），同一台手机/电脑下次打开名称固定、不再询问并自动上报；主菜单「👤 玩家：xxx · 修改昵称」仍可改名。每次打开会把昵称 + 来访时间上报到 Cloudflare Pages 后端（`https://survivors-players.pages.dev/api/visit`，代码在 `push/pages/`，免费额度；`workers.dev` 国内打不开，`pages.dev` 国内实测可访问），同一个浏览器重复打开计为同一玩家的多次来访；在浏览器打开 `https://survivors-players.pages.dev/admin` 输入管理口令即可查看名单（昵称、来访次数、首次/最近来访）、搜索、导出 CSV。服务地址在 `push/index.html` 的 `STATS_API`（留空则只保存在本地、不上报）；部署/更新步骤见 `push/worker/部署说明.md`。**对局统计（v1.50.0）**：每次开局/结束（通关、失败、中途退出）还会上报到 `POST /api/run`（`runId`、`mode`、`char`、`skin`、`result`、`dur` 现实秒、`tgame` 游戏内秒、`level`、`kills`、`endless`，与百度统计同一个 `tjRunStart/tjRunEnd` 钩子，`STATS_RUN_API` 由 `STATS_API` 自动推导）；名单页每行显示「结果 / 时长 / 最近一局开始 / 等级」，点玩家行可展开其最近 20 局明细，另有「导出对局 CSV」。
+- 玩家统计（只统计昵称与对局数据，不记录 IP）：首次打开弹出昵称框（最多 16 个字），保存在本机浏览器（`nf_surv_nick_v1`），下次打开不再询问并自动上报；主菜单「👤 玩家：xxx · 修改昵称」可改名；**第一次改名后名单显示为「新名（旧名）」，之后再改名固定显示第二次的名字，不再变化**。每次打开页面上报昵称 + 设备类型（手机/电脑）+ 浏览器 + 系统 + 屏幕尺寸（`POST /api/visit`）；每次开局/结束上报一局（`POST /api/run`：结果 通关/失败/中途退出、存活时长、游戏内时长、等级、击杀、分数、模式、角色、皮肤、是否无尽；关闭页面会补记「中途退出」，同一局真正结算时更新同一条，不会多出一行）。后端部署在 Cloudflare Pages（`https://survivors-players.pages.dev`，代码在仓库外 `../server/pages/`，免费额度；`workers.dev` 国内打不开，`pages.dev` 国内实测可访问），数据存 Cloudflare KV：**一局一条记录、新增不覆盖**。管理页 `https://survivors-players.pages.dev/admin`（输入管理口令）提供两张表：「🎮 对局记录」每局一行（玩家、结果、存活时长、游戏内、等级、击杀、分数、模式、角色、皮肤、设备、开始/结束时间）和「👤 玩家汇总」每玩家一行（打开次数、开局次数、已完成局数、平均时长、最长时长、最高分、首次/最近打开、首次/最近开局、设备、是否正在玩，以及总局数/总打开等汇总），支持按昵称（旧名也能搜到）搜索，导出「对局 CSV」「玩家 CSV」。服务地址在 `index.html` 的 `STATS_API`（留空则只保存在本地、不上报）；部署/更新步骤见 `../server/worker/部署说明.md`。
 - 本地养成：当前浏览器保存初始 3 颗物资钻石；每次完成 10 分钟通关额外奖励 5 颗；击败 Boss 有概率逐颗掉落稀有钻石（正常模式每局最多 2 颗，困难/无尽每局最多 4 颗，掉落时一颗一颗飘出并自动飞向玩家）；另有濒死庇护（正常模式冷却 20 秒 / 困难模式 30 秒）与每局一次的钻石复活
 - 角色皮肤与皮肤商店：焰灵「美乐蒂」、雷卫「库洛米」与「帕恰狗」、星使「大眼蛙」（各自绑定对应角色，配置在共享 `skins.js`）；商店另有「鼠标皮肤」分区：默认「星辉指针」免费，魔法杖 / 闪电各 3 颗钻石永久解锁，可随时装备/卸下，电脑端战斗中使用；主菜单原来的两张皮肤卡已收进独立商店页，只保留一个「🛍 皮肤商店」入口格（显示已拥有数量；钻石余额在商店页顶部查看）；点击同一标签页跳转 `shop.html`，顶部有当前钻石、返回游戏按钮，卡片可看预览、免费体验、装备/换回原版、10 颗钻石永久解锁（二次确认防误扣）；每个皮肤 **1 次免费体验**（装备后以对应角色开局消耗，本局结束自动换回原版）；商店装备后会自动把主菜单角色切到对应角色；装备后主菜单角色卡同步显示皮肤，战斗中使用 HD 精灵（左右翻面、行走起伏、闪步拉伸微倾、自动浅色描边），并保留脚下脉冲光环、旋转白点、呼吸光晕、护盾/光球等全部玩法标记，碰撞体积不变（皮肤不影响受击面积与属性）
 - 即开即玩：零外部资源、高 DPI Canvas、WebAudio 合成音效、键盘（含右侧小键盘）与触屏摇杆支持、一键全屏
@@ -31,7 +31,7 @@
 
 ## 运行方式
 
-双击 `push/index.html`（推荐 Chrome / Edge）即可游玩；点主菜单「🛍 皮肤商店」或打开 `push/shop.html` 进入皮肤商店（与主游戏共用同一份浏览器存档）。图形全部 Canvas 实时绘制，音效 WebAudio 实时合成，无 CDN 外链。皮肤与鼠标皮肤名单在 `skins.js`，图片在 `assets/sprites/hd/`（`mymelody_256.png`、`kuromi_256.png`、`keroppi_256.png`、`pochacco_256.png`（新版帕恰狗已补白色脸部）），分享时请把 `index.html`、`shop.html`、`skins.js`、`assets` 放在同一个文件夹；缺图时自动回退原版小人，`skins.js` 缺失时商店会提示读取不到配置。
+双击 `index.html`（推荐 Chrome / Edge）即可游玩；点主菜单「🛍 皮肤商店」或打开 `shop.html` 进入皮肤商店（与主游戏共用同一份浏览器存档）。图形全部 Canvas 实时绘制，音效 WebAudio 实时合成，无 CDN 外链。皮肤与鼠标皮肤名单在 `skins.js`，图片在 `assets/sprites/hd/`（`mymelody_256.png`、`kuromi_256.png`、`keroppi_256.png`、`pochacco_256.png`（新版帕恰狗已补白色脸部）），分享时请把 `index.html`、`shop.html`、`skins.js`、`assets` 放在同一个文件夹；缺图时自动回退原版小人，`skins.js` 缺失时商店会提示读取不到配置。
 
 ## 游戏模式
 
@@ -185,7 +185,7 @@
 本项目没有构建步骤，单文件 `index.html` 可以直接通过 GitHub Pages 发布：
 
 1. 在 GitHub 新建一个公开仓库，例如 `survivors`
-2. 把 `push/` 文件夹里的 `index.html`、`shop.html`、`skins.js` 和整个 `assets/` 文件夹（以及 `README.md`、`迭代记录.md`、`文件夹说明.md`）上传/推送到仓库根目录覆盖同名文件即可（GitHub Pages 使用仓库根目录的 `index.html`；缺 `skins.js`/`assets/` 会读不到皮肤名单/图片，缺 `shop.html` 点皮肤商店会 404）
+2. 本仓库根目录（`survivors/`）就是上传内容：`index.html`、`shop.html`、`skins.js`、`assets/` 和文档都在根目录，改完直接 `git add / commit / push` 到 `main` 即可（GitHub Pages 使用仓库根目录的 `index.html`；缺 `skins.js`/`assets/` 会读不到皮肤名单/图片，缺 `shop.html` 点皮肤商店会 404）
 3. 打开仓库 `Settings → Pages`
 4. `Build and deployment` 选择 `Deploy from a branch`
 5. 分支选择 `main`，目录选择 `/ (root)`，点击 `Save`
@@ -196,16 +196,14 @@
 ## 文件说明
 
 ```
-survivors/
-├── push/                     # 【固定推送/上传目录】正式版（含皮肤与皮肤商店），只改这里
-│   ├── index.html            # 游戏本体（HTML + CSS + JS 全部内联，GitHub Pages 使用它）
-│   ├── shop.html             # 皮肤商店（与主游戏共用 skins.js 与本地存档）
-│   ├── skins.js              # 共享皮肤 + 鼠标皮肤配置与绘制（新增皮肤只改这里一行 + 放图片）
-│   ├── assets/sprites/       # 皮肤图片（hd/mymelody_256.png、kuromi_256.png、keroppi_256.png、pochacco_256.png 等，缺图自动回退）
-│   ├── README.md             # 本文件
-│   ├── worker/               # 玩家昵称统计后端说明与最初 Worker 版代码（Cloudflare KV 绑定说明，可不上传 GitHub Pages）
-│   ├── pages/                # 玩家昵称统计后端（Cloudflare Pages Functions 版 `_worker.js` + `wrangler.toml`，当前生效，可不上传 GitHub Pages）
-│   ├── 迭代记录.md           # 版本迭代与使用者反馈修改记录
-│   └── 文件夹说明.md         # 目录说明与上传方法
-└── （测试开挂版不在仓库内：../check/survivors-test/，由 sync-test.mjs 从 push 同步 index/shop/skins.js/assets）
+survivors/                  # GitHub 仓库根目录 = 正式版（唯一一份，GitHub Pages 直接读这里），只改这里
+├── index.html              # 游戏本体（HTML + CSS + JS 全部内联，GitHub Pages 使用它）
+├── shop.html               # 皮肤商店（与主游戏共用 skins.js 与本地存档）
+├── skins.js                # 共享皮肤 + 鼠标皮肤配置与绘制（新增皮肤只改这里一行 + 放图片）
+├── assets/sprites/         # 皮肤图片（hd/mymelody_256.png、kuromi_256.png、keroppi_256.png、pochacco_256.png 等，缺图自动回退）
+├── README.md               # 本文件
+├── 迭代记录.md             # 版本迭代与使用者反馈修改记录
+└── 文件夹说明.md           # 目录说明与发布方法
+（仓库外：../server/pages/ = 玩家统计后端当前生效版（Cloudflare Pages），../server/worker/ = 最初 Worker 版与部署说明；
+  ../check/survivors-test/ = 测试开挂版，由 sync-test.mjs 从 survivors/ 根目录同步 index/shop/skins.js/assets）
 ```
