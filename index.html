@@ -83,10 +83,23 @@ header#hud{
 #skillDock .btn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #skillDock .btn.aiming{animation:none!important;filter:brightness(1.18);box-shadow:0 0 0 3px rgba(126,238,255,.55),0 0 22px rgba(126,238,255,.7)!important}
 #btnThunder.aiming{box-shadow:0 0 0 3px rgba(255,224,102,.55),0 0 22px rgba(255,224,102,.72)!important}
+#skillDock .btn.aim-cross{font-size:0!important;letter-spacing:0!important;transition:none!important}
+#skillDock .btn.aim-cross::after{content:'✕';font-size:36px;font-weight:900;line-height:1;letter-spacing:0;color:#fff;text-shadow:0 0 12px rgba(126,238,255,.92)}
+#btnThunder.aim-cross::after{text-shadow:0 0 12px rgba(255,224,102,.95)}
+#skillDock .btn.aim-cancel{background:rgba(74,16,32,.94)!important;border-color:#ff6b81!important;color:#ffb3c0!important;box-shadow:0 0 0 3px rgba(255,107,129,.6),0 0 22px rgba(255,80,110,.75)!important}
+#btnThunder.aim-cancel{box-shadow:0 0 0 3px rgba(255,107,129,.6),0 0 22px rgba(255,80,110,.75)!important}
+#skillDock .btn.aim-cancel::after{color:#ffe1e6;text-shadow:0 0 14px rgba(255,80,110,.95)}
 #skillDock .btn.nuke.ready{animation:bubbleFloat 1.8s ease-in-out infinite,nukePulse 1.15s ease-in-out infinite}
 #skillDock .btn:nth-child(2).ready{animation-delay:.15s,0s}
 #skillDock .btn:nth-child(3).ready{animation-delay:.3s,0s}
 #skillDock .btn:nth-child(4).ready{animation-delay:.45s,0s}
+/* 电脑端技能区：与手机同款水平位置（1/2/3 距右 76、大招距右 18），整组（1/2/3+大招）垂直居中于画面中间；3 治疗位置不变，2/1 依次向下等距拉开（中心间距 84px、按钮边缘间隙 16px），大招位置不变 */
+html:not(.mobile-ui) #skillDock{right:0;top:50%;bottom:auto;left:auto;transform:translateY(-50%);display:block;width:0;height:284px;gap:0}
+html:not(.mobile-ui) #skillDock .btn{position:absolute;margin:0;padding:3px;line-height:1.08}
+html:not(.mobile-ui) #btnDash{width:68px;height:68px;right:76px;bottom:0;font-size:11.5px}
+html:not(.mobile-ui) #btnThunder{width:68px;height:68px;right:76px;bottom:84px;font-size:11px}
+html:not(.mobile-ui) #btnHeal{width:68px;height:68px;right:76px;bottom:168px;font-size:11px}
+html:not(.mobile-ui) #btnNuke{width:54px;height:54px;right:18px;bottom:210px;font-size:10px}
 .rerollrow{display:flex;justify-content:center;margin-top:2px}
 .btn.reroll{background:rgba(30,42,84,.85);border:1px dashed rgba(140,170,250,.5);color:#cfe0ff}
 .btn.reroll:hover{border-color:#7ea8ff;background:rgba(50,70,140,.9)}
@@ -105,6 +118,8 @@ header#hud{
   background:#080b16;
 }
 #cv{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+#cursorFx{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:9999;display:none;will-change:transform}
+html.cursor-fx,html.cursor-fx *{cursor:none!important}
 #bossBar{
   position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(440px,72%);z-index:3;
   background:rgba(10,6,20,.78);border:1px solid rgba(255,80,140,.5);border-radius:10px;padding:4px 10px 6px;
@@ -232,6 +247,18 @@ header#hud{
 .endload{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px}
 .endload span{font-size:12px;background:rgba(20,30,62,.9);border:1px solid var(--c);color:#dfe8ff;border-radius:999px;padding:2px 10px}
 .hidden{display:none!important}
+/* ---------- 玩家昵称弹窗（首次进入填写，仅统计昵称） ---------- */
+#nickModal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.86);backdrop-filter:blur(5px);padding:14px}
+#nickModal .nickbox{width:min(420px,100%);background:rgba(14,22,46,.97);border:1.5px solid rgba(110,220,255,.45);border-radius:14px;padding:20px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#nickModal h2{margin:0;font-size:20px;letter-spacing:2px;color:#eaf3ff}
+#nickModal p{margin:0;font-size:12.5px;line-height:1.6;color:#9db0dd}
+#nickInput{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:9px;border:1.5px solid rgba(130,185,255,.45);background:rgba(5,12,28,.9);color:#fff;font-size:16px;font-family:inherit;outline:none;text-align:center}
+#nickInput:focus{border-color:#6ff2ff;box-shadow:0 0 0 3px rgba(111,242,255,.2)}
+#nickErr{min-height:16px;font-size:12px;color:#ff8a9c}
+.nickline{font-size:12.5px;color:#9db0dd;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.nickline b{color:#eaf3ff;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nick-edit{background:rgba(12,19,40,.88);border:1px solid rgba(130,185,255,.4);color:#bfe0ff;border-radius:6px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}
+.nick-edit:hover{border-color:#6ff2ff;color:#fff}
 
 /* ---------- 手机 / 横屏适配 ---------- */
 #rotateHint{display:none;position:fixed;inset:0;z-index:99;background:rgba(5,8,20,.97);color:#dbe4ff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:22px;font-weight:800;letter-spacing:2px;padding:24px}
@@ -305,13 +332,14 @@ header#hud{
   html.mobile-ui #banner .s {font-size:12px}
 /* 强制横屏兜底：系统锁定竖屏 / 浏览器不支持锁定方向时，把整个界面旋转 90° 显示，用户横握手机即可 */
 /* 手机横屏/强制横屏技能区：王者荣耀式右下角扇形（仅手机横屏，竖屏继续与 PC 保持原布局） */
-html.mobile-ui:not(.portrait-ok) #skillDock{right:0;bottom:0;top:auto;left:auto;transform:none;display:block;width:0;height:0;gap:0}
+/* 手机横屏/强制横屏技能区：整组（1/2/3+大招）垂直居中于画面中间，水平距离与组内间距不变 */
+html.mobile-ui:not(.portrait-ok) #skillDock{right:0;top:50%;bottom:auto;left:auto;transform:translateY(-50%);display:block;width:0;height:242px;gap:0}
 html.mobile-ui:not(.portrait-ok) #skillDock .btn{position:absolute;margin:0;padding:2px;line-height:1.08}
 html.mobile-ui:not(.portrait-ok) #skillDock .btn:not(:disabled){opacity:.85}
-html.mobile-ui:not(.portrait-ok) #btnDash{width:60px;height:60px;right:76px;bottom:10px;font-size:10.5px}
-html.mobile-ui:not(.portrait-ok) #btnThunder{width:60px;height:60px;right:76px;bottom:84px;font-size:10px}
-html.mobile-ui:not(.portrait-ok) #btnHeal{width:60px;height:60px;right:76px;bottom:158px;font-size:10px}
-html.mobile-ui:not(.portrait-ok) #btnNuke{width:52px;height:52px;right:18px;bottom:200px;font-size:9px}
+html.mobile-ui:not(.portrait-ok) #btnDash{width:60px;height:60px;right:76px;bottom:0;font-size:10.5px}
+html.mobile-ui:not(.portrait-ok) #btnThunder{width:60px;height:60px;right:76px;bottom:74px;font-size:10px}
+html.mobile-ui:not(.portrait-ok) #btnHeal{width:60px;height:60px;right:76px;bottom:148px;font-size:10px}
+html.mobile-ui:not(.portrait-ok) #btnNuke{width:52px;height:52px;right:18px;bottom:190px;font-size:9px}
 html.force-landscape #rotateHint{display:none!important}
 html.force-landscape,html.force-landscape body{overflow:hidden;height:100vh;height:100dvh;width:100vw}
 html.force-landscape #app{
@@ -367,9 +395,19 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
     <div id="loadout"></div>
     <div id="banner"><div class="t"></div><div class="s"></div></div>
     <div id="overlay" class="hidden"></div>
+    <div id="nickModal" class="hidden">
+      <div class="nickbox">
+        <h2 id="nickTitle">请输入游戏昵称</h2>
+        <p>填写一个游戏昵称即可开始（最多 16 个字，仅用于统计游玩人数，随时可以修改）。</p>
+        <input id="nickInput" maxlength="16" placeholder="例如：小明" autocomplete="off" spellcheck="false">
+        <div id="nickErr"></div>
+        <button class="btn primary big" id="nickOk">确认，开始游戏 ▶</button>
+      </div>
+    </div>
   </div>
 </div>
 
+<canvas id="cursorFx" width="128" height="128" aria-hidden="true"></canvas>
 <script src="skins.js"></script>
 <script>
 'use strict';
@@ -467,7 +505,7 @@ const Sound={
     if(this.muted) return;
     this.init(); if(!this.ctx) return;
     const now=performance.now();
-    const gap={hit:45,pop:40,gem:35,coin:40,eshoot:130,eslash:120,shoot:60,zap:70,flame:140,frost:120,boom:80,orbit:90,hurt:120,die:30,spear:100,mine:110,prism:120,shield:180,dash:80,thunder:220}[name]||0;
+    const gap={hit:45,pop:40,gem:35,coin:40,eshoot:130,eslash:120,shoot:60,zap:70,flame:140,frost:120,boom:80,orbit:90,hurt:120,die:30,spear:100,mine:110,prism:120,shield:180,dash:80,thunder:220,diamond:230}[name]||0;
     if(gap && this.last[name] && now-this.last[name]<gap) return;
     this.last[name]=now;
     switch(name){
@@ -492,6 +530,7 @@ const Sound={
       case 'mine':   this.tone(260,75,0.2,'triangle',0.065); this.tone(90,45,0.16,'sawtooth',0.045,0.03); break;
       case 'prism':  this.tone(1080,1680,0.13,'sine',0.055); this.tone(360,980,0.11,'triangle',0.045,0.015); break;
       case 'shield': this.tone(430,880,0.18,'sine',0.075); break;
+      case 'diamond': [1319,1568,2093].forEach((f,i)=>this.tone(f,f,0.12,'sine',0.06,i*0.055)); this.tone(659,1319,0.2,'triangle',0.035,0.015); break;
       case 'dash':   this.tone(520,1250,0.12,'triangle',0.06); this.tone(190,120,0.08,'sine',0.04,0.02); break;
       case 'thunder':this.tone(1300,160,0.24,'sawtooth',0.085); this.tone(180,55,0.32,'square',0.075,0.02); break;
       case 'revive': [392,523,659,784].forEach((f,i)=>this.tone(f,f,0.2,'triangle',0.11,i*0.08)); break;
@@ -511,6 +550,7 @@ const CHARS=[
 ];
 // 角色皮肤配置来自共享 skins.js（index.html 与 shop.html 共用；新增皮肤只改 skins.js + 放图片）
 const SKINS=Array.isArray(window.SKINS)?window.SKINS:[];
+const CURSORS=Array.isArray(window.CURSOR_SKINS)?window.CURSOR_SKINS:[];
 const skinAssets={};
 let skinArmTimer=0;
 function buildSkinOutline(img){
@@ -663,20 +703,86 @@ const ETYPES={
 };
 
 // ---------- 本地存储 ----------
-const LS_BEST='nf_surv_best_v2', LS_BEST_OLD='nf_surv_best_v1', LS_SET='nf_surv_set_v1', LS_META='nf_surv_meta_v2', LS_ENDLESS='nf_surv_endless_v1', LS_CHAR='nf_surv_char_v1';
+const LS_BEST='nf_surv_best_v2', LS_BEST_OLD='nf_surv_best_v1', LS_SET='nf_surv_set_v1', LS_META='nf_surv_meta_v2', LS_ENDLESS='nf_surv_endless_v1', LS_CHAR='nf_surv_char_v1', LS_NICK='nf_surv_nick_v1', LS_VID='nf_surv_vid_v1';
+// 玩家昵称统计服务地址：Cloudflare Pages 项目 survivors-players 的后端（代码在 push/pages/，复用 KV）；留空则不上报
+const STATS_API='https://survivors-players.pages.dev/api/visit';
+let playerNick='', visitorId='', nickModalOpen=false;
+function loadPlayerProfile(){
+  try{
+    playerNick=(localStorage.getItem(LS_NICK)||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,16);
+    visitorId=localStorage.getItem(LS_VID)||'';
+  }catch(e){}
+  if(!visitorId){
+    try{ visitorId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,'').slice(0,24):('v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)); }catch(e){ visitorId='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
+    try{ localStorage.setItem(LS_VID, visitorId); }catch(e){}
+  }
+}
+function reportVisit(){
+  if(!STATS_API || !playerNick) return;
+  try{
+    fetch(STATS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:visitorId,name:playerNick}),keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+function openNickModal(edit){
+  const m=el('nickModal'), inp=el('nickInput'), err=el('nickErr'), tt=el('nickTitle'), ok=el('nickOk');
+  if(!m) return;
+  if(tt) tt.textContent=edit?'修改游戏昵称':'请输入游戏昵称';
+  if(ok) ok.textContent=edit?'保存昵称':'确认，开始游戏 ▶';
+  if(inp) inp.value=edit?playerNick:'';
+  if(err) err.textContent='';
+  m.classList.remove('hidden');
+  nickModalOpen=true;
+  setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 30);
+}
+function closeNickModal(){
+  const m=el('nickModal');
+  if(m) m.classList.add('hidden');
+  nickModalOpen=false;
+}
+function submitNick(){
+  const inp=el('nickInput'), err=el('nickErr');
+  const v=(inp.value||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,16);
+  if(!v){ err.textContent='请先填写游戏昵称再开始哦'; try{inp.focus();}catch(e){} return; }
+  playerNick=v;
+  try{ localStorage.setItem(LS_NICK, playerNick); }catch(e){}
+  closeNickModal();
+  reportVisit();
+  if(state.screen==='menu') showOverlay(menuHTML());
+  Sound.init(); Sound.play('ui');
+}
 const WIN_DIAMOND_REWARD=5;
-const CHEST_DIAMOND_MAX=3; // 每局击败 Boss 开宝箱最多掉 3 颗钻石
-const meta={diamonds:3, skins:{}};
+const BOSS_DIAMOND_MAX=4;        // 困难/无尽模式每局击败 Boss 最多掉落 4 颗钻石
+const BOSS_DIAMOND_MAX_NORMAL=2; // 正常模式每局最多掉落 2 颗钻石（正常一把约 2 颗）
+const BOSS_DIAMOND_CHANCE=0.5;   // 每次击败 Boss 触发钻石掉落的概率
+const BOSS_DIAMOND_DOUBLE=0.2;   // 触发掉落时再额外掉 1 颗的概率
+const BOSS_DIAMOND_DELAY=0.55;   // 首领击破后第一颗钻石延迟出现（秒）
+const BOSS_DIAMOND_GAP=0.72;     // 多颗钻石逐颗出现间隔（秒）
+const meta={diamonds:3, skins:{}, cursors:{equipped:'default', owned:{}}};
 function skinById(id){ return SKINS.find(s=>s.id===id)||null; }
-function skinForChar(charId){ return SKINS.find(s=>s.charId===charId)||null; }
+function skinForChar(charId, armed){
+  // 一个角色可能拥有多个皮肤：找出当前装备的那个（菜单图标用 armed=true，战斗绘制用 armed=false）
+  return SKINS.find(s=>s.charId===charId && (armed ? skinMenuArmed(s) : skinActive(s))) || null;
+}
 function skinState(id){
   if(!meta.skins[id]) meta.skins[id]={owned:false, trialUsed:false, equipped:false};
   return meta.skins[id];
 }
-function saveMeta(){ try{ localStorage.setItem(LS_META, JSON.stringify({diamonds:meta.diamonds, skins:meta.skins})); }catch(e){} }
+function saveMeta(){
+  try{ localStorage.setItem(LS_META, JSON.stringify({diamonds:meta.diamonds, skins:meta.skins, cursors:meta.cursors})); }catch(e){}
+}
+function cursorSkinById(id){ return CURSORS.find(c=>c.id===id)||null; }
+function cursorOwned(id){ return id==='default' || !!(meta.cursors && meta.cursors.owned && meta.cursors.owned[id]); }
+function equippedCursorId(){
+  const cur=meta.cursors;
+  if(cur && cur.equipped && cur.equipped!=='default'){
+    const c=cursorSkinById(cur.equipped);
+    if(c && cursorOwned(c.id)) return c.id;
+  }
+  return 'default';
+}
 function skinActive(s){ const st=skinState(s.id); return st.equipped && (st.owned || state.trialSkin===s.id); }
 function activeSkinForChar(charId){
-  const s=skinForChar(charId); if(!s || !skinActive(s)) return null;
+  const s=skinForChar(charId,false); if(!s) return null;
   const a=skinAssets[s.id]; if(!a || a.status!=='ready' || !a.img) return null;
   return s;
 }
@@ -730,7 +836,28 @@ function loadStore(){
         }
       }
     }
-  }catch(e){ meta.diamonds=3; meta.skins={}; }
+    meta.cursors={equipped:'default', owned:{}};
+    if(m && m.cursors && typeof m.cursors==='object'){
+      const own=m.cursors.owned;
+      if(own && typeof own==='object'){
+        for(const c of CURSORS){ if(c.id!=='default' && own[c.id]) meta.cursors.owned[c.id]=true; }
+      }
+      const eq=m.cursors.equipped;
+      if(eq && eq!=='default' && meta.cursors.owned[eq]) meta.cursors.equipped=eq;
+    }
+    // 同角色只能装备一个皮肤（帕恰狗改绑雷卫后，旧存档可能与库洛米同时处于装备态；保留数组靠后的当前选择）
+    const eqByChar={};
+    for(const s of SKINS){
+      const st=meta.skins[s.id]; if(!st || !st.equipped) continue;
+      if(eqByChar[s.charId]) meta.skins[eqByChar[s.charId]].equipped=false;
+      eqByChar[s.charId]=s.id;
+    }
+    // 旧存档迁移：帕恰狗此前绑定焰灵，改绑雷卫后自动把角色切到雷卫
+    if(meta.skins.pochacco && meta.skins.pochacco.equipped && state.charIdx===1){
+      state.charIdx=2;
+      try{ localStorage.setItem(LS_CHAR,'storm'); }catch(e){}
+    }
+  }catch(e){ meta.diamonds=3; meta.skins={}; meta.cursors={equipped:'default', owned:{}}; }
 }
 function saveSettings(){ try{ localStorage.setItem(LS_SET, JSON.stringify({muted:Sound.muted,mode:state.mode})); }catch(e){} }
 function saveBest(rec){
@@ -761,10 +888,10 @@ const state={
   time:0, realTime:0,
   level:1, xp:0, xpNeed:7, kills:0,
   player:null,
-  enemies:[], projectiles:[], mines:[], wells:[], spikes:[], chests:[], gems:[], hearts:[], particles:[], floats:[], effects:[],
+  enemies:[], projectiles:[], mines:[], wells:[], spikes:[], chests:[], gems:[], hearts:[], particles:[], floats:[], effects:[], diamondDrops:[], diamondQueue:[],
   cam:{x:0,y:0}, flash:0, hitstop:0,
   spawnBudget:0, nextElite:75, nextWall:90, eliteCount:0, bossSpawned:false, bossCount:0, nextBossT:0, evIdx:0,
-  pendingLevels:0, choices:[], bossWarned:false, gold:0, nukeCd:0, streak:0, streakT:-99, coins:[], dust:null,
+  pendingLevels:0, choices:[], bossWarned:false, gold:0, nukeCd:0, streak:0, streakT:-99, coins:[], dust:null, bossDiamondDrops:0, bossKills:0,
   reviveCd:0, nukeFree:0, heartTimer:0, ebullets:[], fireflies:null,
   nukeSplash:0, nukeEchoes:[], nukePrice:NUKE_BASE, speedBuff:0,
   bossShotCd:0, bossShotTurn:0, spawnQueue:[], ringWaves:[], windTrails:[],
@@ -991,7 +1118,7 @@ function startGame(){
   if(skinArmTimer){ clearTimeout(skinArmTimer); skinArmTimer=0; }
   state.skinArm=null;
   state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.chests=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
-  state.chestDiamonds=0;
+  state.diamondDrops=[]; state.diamondQueue=[]; state.bossDiamondDrops=0; state.bossKills=0;
   grid.clear();
   state.cam.x=0; state.cam.y=0; state.flash=0; state.hitstop=0; state.gold=0; state.nukeCd=0; state.streak=0; state.streakT=-99;
   state.reviveCd=0; state.nukeFree=1; state.heartTimer=14;
@@ -1024,6 +1151,7 @@ function toMenu(){
   state.enemies=[]; state.projectiles=[]; state.mines=[]; state.wells=[]; state.spikes=[]; state.chests=[]; state.gems=[]; state.hearts=[]; state.coins=[]; state.ebullets=[]; state.particles=[]; state.floats=[]; state.effects=[];
   state.spawnQueue=[]; state.ringWaves=[]; state.windTrails=[];
   state.player=null; state.joy=null; state.speedBuff=0;
+  state.diamondDrops=[]; state.diamondQueue=[]; state.bossDiamondDrops=0; state.bossKills=0;
   state.endless=false; state.dashTrails=[]; state.clearInfo=null;
   showOverlay(menuHTML());
   updateHUD();
@@ -1466,6 +1594,75 @@ function dropCoin(x,y,v){
 function dropChest(x,y){
   state.chests.push({x, y, ph:Math.random()*TAU, age:0});
 }
+function bossDiamondCap(){ return state.mode==='normal' ? BOSS_DIAMOND_MAX_NORMAL : BOSS_DIAMOND_MAX; }
+function queueBossDiamondDrop(x,y){
+  const cap=bossDiamondCap();
+  const planned=state.bossDiamondDrops+state.diamondQueue.length;
+  if(planned>=cap) return;
+  if(Math.random()>=BOSS_DIAMOND_CHANCE) return;
+  let n=1;
+  if(Math.random()<BOSS_DIAMOND_DOUBLE) n=2;
+  n=Math.min(n,cap-planned);
+  let lastT=0;
+  for(const q of state.diamondQueue) if(q.wait>lastT) lastT=q.wait;
+  for(let i=0;i<n;i++){
+    const wait=lastT>0 ? lastT+BOSS_DIAMOND_GAP : BOSS_DIAMOND_DELAY;
+    state.diamondQueue.push({x, y, wait});
+    lastT=wait;
+  }
+}
+function spawnBossDiamond(x,y){
+  state.bossDiamondDrops++;
+  const lim=MAP_HALF-20;
+  const a=Math.random()*TAU, sp=55+Math.random()*35;
+  const sx=clamp(x,-lim,lim), sy=clamp(y,-lim,lim);
+  state.diamondDrops.push({x:sx, y:sy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, age:0, spd:0, ph:Math.random()*TAU, homing:false});
+  state.effects.push({kind:'ring',x:sx,y:sy,r0:8,r1:76,life:0.55,dur:0.55,color:'#9fe8ff',width:5});
+  state.effects.push({kind:'nova',x:sx,y:sy,r0:6,r1:54,life:0.32,dur:0.32,color:'#d8f8ff'});
+  burst(sx,sy,'#9fe8ff',16,180);
+  addFloat(sx,sy-50,'💎 稀有钻石掉落！','#b8f4ff',18);
+  Sound.play('diamond');
+}
+function collectBossDiamond(d){
+  const p=state.player; if(!p) return;
+  meta.diamonds++; saveMeta();
+  addFloat(p.x,p.y-54,'💎 钻石 +1','#b8f4ff',18);
+  burst(d.x,d.y,'#9fe8ff',18,220);
+  state.effects.push({kind:'ring',x:p.x,y:p.y,r0:8,r1:62,life:0.35,dur:0.35,color:'#9fe8ff',width:4});
+  Sound.play('diamond');
+  updateHUD();
+}
+function updateDiamondDrops(dt){
+  const p=state.player; if(!p) return;
+  // 逐颗掉落队列：一颗一颗出现，彰显稀有
+  const q=state.diamondQueue;
+  for(let i=q.length-1;i>=0;i--){
+    q[i].wait-=dt;
+    if(q[i].wait<=0){ const d=q[i]; q.splice(i,1); spawnBossDiamond(d.x,d.y); }
+  }
+  const ds=state.diamondDrops; if(!ds.length) return;
+  let w=0;
+  for(let i=0;i<ds.length;i++){
+    const d=ds[i];
+    d.age+=dt;
+    if(d.age<0.55){
+      d.x+=d.vx*dt; d.y+=d.vy*dt;
+      d.vx*=Math.max(0,1-4.5*dt); d.vy*=Math.max(0,1-4.5*dt);
+      const lim=MAP_HALF-16; d.x=clamp(d.x,-lim,lim); d.y=clamp(d.y,-lim,lim);
+    }else{
+      const dx=p.x-d.x, dy=p.y-d.y, dist=Math.hypot(dx,dy)||1;
+      if(d.age>1.6 || dist<210) d.homing=true;
+      if(d.homing){
+        d.spd=Math.min(900,(d.spd||140)+1100*dt);
+        const step=Math.min(dist,d.spd*dt);
+        d.x+=dx/dist*step; d.y+=dy/dist*step;
+        if(dist<=24){ collectBossDiamond(d); continue; }
+      }
+    }
+    ds[w++]=d;
+  }
+  ds.length=w;
+}
 function killEnemy(e){
   if(e.dead) return;
   e.dead=true;
@@ -1478,6 +1675,8 @@ function killEnemy(e){
     for(let i=0;i<25;i++) dropCoin(e.x,e.y,2);
     dropHeart(e.x,e.y); dropHeart(e.x-20,e.y+10);
     dropChest(e.x,e.y);
+    state.bossKills++;
+    queueBossDiamondDrop(e.x,e.y);
     burst(e.x,e.y,'#ff3d6e',34,260);
     state.flash=0.6;
     addFloat(e.x,e.y-30,'首领击破！','#ffd76a',20);
@@ -3636,6 +3835,7 @@ function updatePickups(dt){
     chs[w++]=c;
   }
   chs.length=w;
+  updateDiamondDrops(dt);
 }
 function openChest(c){
   const p=state.player; if(!p) return;
@@ -3653,13 +3853,8 @@ function openChest(c){
     state.pendingLevels++;
     addFloat(p.x,p.y-66,'额外技能强化！','#8fe3ff',16);
   }else if(roll<0.70){
-    if(state.chestDiamonds<CHEST_DIAMOND_MAX){
-      state.chestDiamonds++; meta.diamonds++; saveMeta();
-      addFloat(p.x,p.y-66,'💎 钻石 +1（本局 '+state.chestDiamonds+'/'+CHEST_DIAMOND_MAX+'）','#8fe3ff',16);
-    }else{
-      state.gold+=120;
-      addFloat(p.x,p.y-66,'本局宝箱钻石已达上限 · 金币 +120','#ffd76a',14);
-    }
+    state.gold+=90;
+    addFloat(p.x,p.y-66,'宝箱额外金币 +90','#ffd76a',15);
   }
   addXp(xpGain);
   if(state.screen==='play' && state.pendingLevels>0 && state.nukeSplash<=0){
@@ -3785,6 +3980,7 @@ function render(){
   drawCoins(vl,vr,vt,vb);
   drawHearts(vl,vr,vt,vb);
   drawChests(vl,vr,vt,vb);
+  drawDiamondDrops();
   drawMines();
   drawWindTrails();
   drawAuraBase();
@@ -4168,6 +4364,50 @@ function drawChests(vl,vr,vt,vb){
     ctx.fillStyle='#7a4a16'; ctx.fillRect(-1.5,-2,3,4);
     ctx.restore();
   }
+}
+function drawDiamondDrops(){
+  const ds=state.diamondDrops, t=state.realTime;
+  if(!ds || !ds.length) return;
+  ctx.save();
+  for(let i=0;i<ds.length;i++){
+    const d=ds[i];
+    const bob=Math.sin(t*4+d.ph)*4;
+    const pop=d.age<0.25 ? Math.max(0.2,d.age/0.25) : 1;
+    const x=d.x, y=d.y-12+bob;
+    ctx.save();
+    // 地面光柱 + 光晕，突出稀有
+    ctx.globalCompositeOperation='lighter';
+    const bw=10+4*Math.sin(t*6+d.ph);
+    const g=ctx.createLinearGradient(0,y-74,0,y+12);
+    g.addColorStop(0,'rgba(150,240,255,0)'); g.addColorStop(0.55,'rgba(150,240,255,0.22)'); g.addColorStop(1,'rgba(150,240,255,0.55)');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.moveTo(x-bw,y+6); ctx.lineTo(x-bw*0.55,y-76); ctx.lineTo(x+bw*0.55,y-76); ctx.lineTo(x+bw,y+6); ctx.closePath(); ctx.fill();
+    const rg=ctx.createRadialGradient(x,y,4,x,y,44);
+    rg.addColorStop(0,'rgba(150,240,255,0.42)'); rg.addColorStop(1,'rgba(150,240,255,0)');
+    ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,44,0,TAU); ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+    // 悬浮菱形钻石
+    const sz=13*pop*(1+0.06*Math.sin(t*7+d.ph));
+    ctx.translate(x,y);
+    ctx.rotate(Math.sin(t*2.4+d.ph)*0.35);
+    ctx.shadowColor='rgba(120,235,255,0.95)'; ctx.shadowBlur=15;
+    const dg=ctx.createLinearGradient(-sz,-sz,sz,sz);
+    dg.addColorStop(0,'#f6feff'); dg.addColorStop(0.42,'#9beaff'); dg.addColorStop(1,'#3b8dff');
+    ctx.fillStyle=dg;
+    ctx.beginPath(); ctx.moveTo(0,-sz*1.35); ctx.lineTo(sz,0); ctx.lineTo(0,sz*1.1); ctx.lineTo(-sz,0); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(0,-sz*1.35); ctx.lineTo(0,sz*1.1); ctx.moveTo(-sz,0); ctx.lineTo(sz,0); ctx.stroke();
+    ctx.strokeStyle='rgba(20,70,130,0.55)'; ctx.lineWidth=1.1;
+    ctx.beginPath(); ctx.moveTo(0,-sz*1.35); ctx.lineTo(sz,0); ctx.lineTo(0,sz*1.1); ctx.lineTo(-sz,0); ctx.closePath(); ctx.stroke();
+    // 十字星芒
+    ctx.globalAlpha=0.4+0.55*Math.abs(Math.sin(t*9+d.ph));
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.5;
+    const sx=sz*1.45, sy=-sz*1.55, sr=sz*0.38;
+    ctx.beginPath(); ctx.moveTo(sx-sr,sy); ctx.lineTo(sx+sr,sy); ctx.moveTo(sx,sy-sr); ctx.lineTo(sx,sy+sr); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 function drawMines(){
   const ms=state.mines, t=state.realTime;
@@ -5392,8 +5632,8 @@ function menuHTML(){
       +'<b>'+esc(m.name)+'</b><small>'+esc(m.desc)+'</small></button>';
   }).join('');
   const chars=CHARS.map((c,i)=>{
-    const cs=skinForChar(c.id);
-    const useSkin=cs && skinMenuArmed(cs);
+    const cs=skinForChar(c.id,true);
+    const useSkin=!!cs;
     return '<button class="charcard'+(i===state.charIdx?' sel':'')+'" data-act="pick-char" data-i="'+i+'" title="单击选择，快速双击直接开始" style="--c:'+c.color+'">'
       +'<div class="cc-ic'+(useSkin?' cc-skin':'')+'">'+(useSkin?'<img src="'+cs.src+'" alt="" draggable="false">':c.icon)+'</div>'
       +'<div class="cc-name">'+c.name+'</div>'
@@ -5405,7 +5645,8 @@ function menuHTML(){
   return '<div class="menu">'
     +'<h1 class="logo">暗夜幸存者<small>NIGHTFALL SURVIVORS</small></h1>'
     +'<p class="tag">黑潮涌入，群魔环伺。走位、拾取经验、升级三选一，撑过 <b style="color:#ffd76a">10 分钟</b> 即可通关；通关后可选择进入<b style="color:#ffd76a">无尽模式</b>，继续同一局直到倒下，并解锁主动技能强化！</p>'
-    +'<div class="newbie-notice"><b>新手推荐</b>左手控制 <kbd>WASD</kbd> 移动，右手按鼠标或者按键 <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> 选择升级和释放技能；升级选卡弹出时，键盘需要<b>连按两次</b>同一数字（如 <kbd>1</kbd><kbd>1</kbd> / <kbd>2</kbd><kbd>2</kbd> / <kbd>3</kbd><kbd>3</kbd>）才确认，防止释放技能时突然弹卡误选，鼠标点击卡片可一次选择。战斗中鼠标或按键按 <kbd>5</kbd> 终极大招、<kbd>1</kbd> 闪步、<kbd>2</kbd> 雷霆半月斩、<kbd>3</kbd> 治疗。进入无尽模式后 1 / 2 / 3 技能会全面强化。</div>'
+    +'<div class="nickline">👤 玩家：<b>'+esc(playerNick||'未填写')+'</b><button class="nick-edit" data-act="edit-nick">修改昵称</button></div>'
+    +'<div class="newbie-notice"><b>新手推荐</b>左手 <kbd>WASD</kbd> 移动，右手用<b>鼠标</b>控制：按住 <kbd>1</kbd> 闪步 / <kbd>2</kbd> 雷霆半月斩按钮拖动可瞄准方向（显示虚线预览），松手释放；<b>拖回按钮原位松手，或长按按钮出现大叉后松手，可以取消释放（不扣冷却）</b>；快速点按按钮按原方式释放；<kbd>3</kbd> 治疗、<kbd>5</kbd> 大招。也可以在画布上右键拖动瞄准半月斩、中键或 Shift+右键拖动瞄准闪步。升级选卡弹出时，键盘需<b>连按两次</b>同一数字（如 <kbd>1</kbd><kbd>1</kbd> / <kbd>2</kbd><kbd>2</kbd> / <kbd>3</kbd><kbd>3</kbd>）确认，鼠标点击卡片一次即可。进入无尽模式后 1 / 2 / 3 技能会全面强化。</div>'
     +'<div class="prepbar">'
     +'<span>💎 物资钻石 <b>'+meta.diamonds+'</b></span>'
     +'<span>濒死庇护 <b>正常 '+MODES.normal.reviveCd+' 秒 / 困难 '+MODES.hard.reviveCd+' 秒 1 次</b></span>'
@@ -5417,7 +5658,7 @@ function menuHTML(){
     +'<div class="skins"><div class="skins-title">✦ 角色皮肤 <small>已拥有 '+ownedSkins+'/'+SKINS.length+' · 每个皮肤可免费体验 1 次（开局后消耗）</small></div><div class="skinrow"><button class="shopcard" data-act="open-shop" title="打开皮肤商店">🛍 皮肤商店 <span class="shop-own">已拥有 '+ownedSkins+'/'+SKINS.length+'</span></button></div></div>'
     +'<button class="btn primary big" data-act="start">开始生存 ▶</button>'
     +'<div class="bestline">'+bestLine+endLine+'</div>'
-    +'<div class="newbie-notice touch-note"><b>手机横屏</b>在画面任意位置按住拖动即可移动（虚拟摇杆），右侧圆形按钮释放 闪步 / 半月斩 / 治疗 / 大招；升级时轻点卡片两次确认（防止走位误选），重掷按钮单击即可。</div>'
+    +'<div class="newbie-notice touch-note"><b>手机横屏</b>在画面任意位置按住拖动即可移动（虚拟摇杆）；右侧圆形按钮释放 闪步 / 半月斩 / 治疗 / 大招，按住 1 / 2 按钮拖动可瞄准方向，松手释放，<b>拖回按钮原位（或长按出现大叉）松手可取消释放</b>；升级时轻点卡片两次确认（防止走位误选），重掷按钮单击即可。</div>'
     +'<div class="tips">'
     +'<span><b>WASD</b> / 方向键 移动</span><span><b>触屏</b> 按住拖动摇杆</span><span><b>1 1 / 2 2 / 3 3</b> 双击确认选卡（点卡片一次）</span>'
     +'<span><b>1</b> 闪步 '+DASH_DIST+' 像素</span><span><b>2</b> 雷霆半月斩</span><span><b>3</b> 治疗 +10</span>'
@@ -5646,9 +5887,60 @@ function canvasPos(ev){
   }
   return {x:(ev.clientX-rect.left)*(W/rect.width), y:(ev.clientY-rect.top)*(H/rect.height)};
 }
+// ---------- 电脑端动态角色鼠标（星使魔法棒 / 焰灵火花 / 雷卫闪电）----------
+const cursorFx=document.getElementById('cursorFx');
+const cursorFxCtx=cursorFx?cursorFx.getContext('2d'):null;
+let fxX=0, fxY=0, fxInWindow=false, fxType='mouse', fxShown=false, fxPressAt=-1e9;
+function syncCursorFxVisible(){
+  const show=!!(cursorFxCtx && state.screen==='play' && fxInWindow && fxType==='mouse');
+  if(show!==fxShown){
+    fxShown=show;
+    document.documentElement.classList.toggle('cursor-fx', show);
+    cursorFx.style.display=show?'block':'none';
+  }
+}
+function drawCursorFx(){
+  syncCursorFxVisible();
+  if(!fxShown || !cursorFxCtx) return;
+  const c=cursorFxCtx;
+  c.setTransform(2,0,0,2,0,0);
+  c.clearRect(0,0,64,64);
+  c.save();
+  c.translate(16,10); // 热点位于鼠标指针坐标（左侧留出火苗/星芒空间）
+  const cid=equippedCursorId();
+  const t=state.realTime;
+  if(window.drawCursorArt) window.drawCursorArt(c,cid,t);
+  // 按下时的细小扩散圈反馈
+  const pressAge=(performance.now()-fxPressAt)/1000;
+  if(pressAge>=0 && pressAge<0.28){
+    const k=pressAge/0.28;
+    c.globalAlpha=(1-k)*0.75;
+    c.strokeStyle=cid==='bolt'?'#c3a6ff':(cid==='wand'?'#ffe08a':'#8fe8ff');
+    c.lineWidth=2;
+    c.beginPath(); c.arc(0,0,6+k*16,0,TAU); c.stroke();
+    c.globalAlpha=1;
+  }
+  c.restore();
+  cursorFx.style.transform='translate3d('+(fxX-16)+'px,'+(fxY-10)+'px,0)';
+}
+window.addEventListener('pointermove', ev=>{
+  if(ev.pointerType==='touch'){ fxType='touch'; return; }
+  if(ev.pointerType==='mouse'){ fxType='mouse'; fxX=ev.clientX; fxY=ev.clientY; fxInWindow=true; }
+}, {passive:true});
+window.addEventListener('pointerdown', ev=>{
+  if(ev.pointerType==='touch'){ fxType='touch'; return; }
+  if(ev.pointerType==='mouse'){ fxType='mouse'; fxX=ev.clientX; fxY=ev.clientY; fxInWindow=true; fxPressAt=performance.now(); }
+}, true);
+window.addEventListener('pointerout', ev=>{
+  if(ev.pointerType==='mouse' && !ev.relatedTarget) fxInWindow=false;
+}, true);
+document.addEventListener('mouseleave', ()=>{ fxInWindow=false; });
+window.addEventListener('blur', ()=>{ fxInWindow=false; });
+
 // ---------- 技能滑动瞄准（1 闪步 / 2 雷霆半月斩）----------
 const AIM_DEADZONE=14; // 按钮拖出死区（CSS px）
 const AIM_HYST=12;     // 拖回死区判定
+const AIM_HOLD_MS=250; // 长按多久后按钮显示大叉（此时松手取消）
 function skillReady(skill){
   const p=state.player;
   if(state.screen!=='play' || !p) return false;
@@ -5660,7 +5952,8 @@ function aimReady(skill){ return !state.aim && skillReady(skill); }
 function cancelAim(){
   const a=state.aim; if(!a) return;
   state.aim=null;
-  if(a.node) a.node.classList.remove('aiming');
+  if(a.holdTimer){ clearTimeout(a.holdTimer); a.holdTimer=0; }
+  if(a.node) a.node.classList.remove('aiming','aim-cross','aim-cancel');
   const cap=a.cap;
   if(cap && cap.releasePointerCapture){ try{ if(!cap.hasPointerCapture || cap.hasPointerCapture(a.pid)) cap.releasePointerCapture(a.pid); }catch(e){} }
 }
@@ -5676,12 +5969,19 @@ function nodeCenter(node){
   const r=node.getBoundingClientRect();
   return {x:r.left+r.width/2,y:r.top+r.height/2};
 }
+function syncButtonAimClass(a){
+  if(!a || !a.node) return;
+  const cross=!!(a.ever || a.holdCancel);
+  a.node.classList.toggle('aim-cross', cross);
+  a.node.classList.toggle('aim-cancel', cross && !a.active);
+}
 function updateButtonAim(a, ev){
   const d=localClientDelta(ev.clientX-a.cx, ev.clientY-a.cy);
   const dist=Math.hypot(d.x,d.y);
   if(dist>AIM_DEADZONE) a.ever=true;
   if(a.ever && dist>AIM_HYST){ a.active=true; a.ang=Math.atan2(d.y,d.x); }
   else a.active=false;
+  syncButtonAimClass(a);
   return dist;
 }
 function startButtonAim(skill, node, ev){
@@ -5690,20 +5990,25 @@ function startButtonAim(skill, node, ev){
   ev.preventDefault(); ev.stopPropagation();
   cancelAim();
   const c=nodeCenter(node);
-  state.aim={skill,pid:ev.pointerId,from:'button',node,cap:node,cx:c.x,cy:c.y,active:false,ever:false,ang:0};
+  const a={skill,pid:ev.pointerId,from:'button',node,cap:node,cx:c.x,cy:c.y,active:false,ever:false,holdCancel:false,holdTimer:0,ang:0};
+  state.aim=a;
   node.classList.add('aiming');
   try{ if(node.setPointerCapture) node.setPointerCapture(ev.pointerId); }catch(e){}
-  updateButtonAim(state.aim, ev);
+  updateButtonAim(a, ev);
+  // 长按未拖出：显示大叉提醒可松手取消
+  a.holdTimer=setTimeout(()=>{
+    if(state.aim===a && !a.ever){ a.holdCancel=true; syncButtonAimClass(a); }
+  },AIM_HOLD_MS);
 }
 function finishButtonAim(ev, cancelled){
   const a=state.aim;
   if(!a || a.from!=='button' || ev.pointerId!==a.pid) return;
   if(cancelled){ cancelAim(); return; }
   const dist=updateButtonAim(a, ev);
-  const ever=a.ever, active=a.active, ang=a.ang, skill=a.skill;
+  const ever=a.ever, hold=a.holdCancel, active=a.active, ang=a.ang, skill=a.skill;
   cancelAim();
-  if(!ever){ fireAimedSkill(skill, undefined); return; } // 快速点按：沿用原逻辑
-  if(!active || dist<=AIM_HYST) return; // 拖出后又拖回死区：取消释放
+  if(!ever && !hold){ fireAimedSkill(skill, undefined); return; } // 快速点按：沿用原逻辑
+  if(!active || dist<=AIM_HYST) return; // 长按/拖出后回到死区松手：取消释放
   fireAimedSkill(skill, ang);
 }
 function bindAimButton(node, skill){
@@ -5829,6 +6134,11 @@ function keyName(ev){
 }
 window.addEventListener('keydown', ev=>{
   const k=keyName(ev);
+  if(nickModalOpen){
+    if(k==='enter' && !ev.repeat){ ev.preventDefault(); submitNick(); }
+    else if(k==='escape'){ ev.preventDefault(); if(playerNick) closeNickModal(); }
+    return;
+  }
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) ev.preventDefault();
   state.keys[k]=true;
   if(state.screen==='menu'){
@@ -5905,6 +6215,8 @@ function handleOverlayAct(t){
     Sound.play('ui');
   }else if(act==='open-shop'){
     window.location.href='shop.html';
+  }else if(act==='edit-nick'){
+    openNickModal(true);
   }else if(act==='start'){
     if(IS_TOUCH) tryMobileLandscape();
     startGame();
@@ -5970,6 +6282,11 @@ onTap(el('btnSound'), ()=>{
   if(!Sound.muted) Sound.play('ui');
 });
 onTap(el('btnMenu'), ()=>toMenu());
+// 玩家昵称弹窗：确认按钮 / 输入框回车
+el('nickOk').addEventListener('click', submitNick);
+el('nickInput').addEventListener('keydown', ev=>{
+  if(ev.key==='Enter'){ ev.preventDefault(); ev.stopPropagation(); submitNick(); }
+});
 // ---------- 全屏 ----------
 function isFullscreen(){ return !!fsElement(); }
 function syncFullBtn(){
@@ -6097,6 +6414,7 @@ function frame(now){
     }
   }
   render();
+  drawCursorFx();
   if(now>=perf.hudNext){ updateHUD(); perf.hudNext=now+90; }
   requestAnimationFrame(frame);
 }
@@ -6104,11 +6422,14 @@ function frame(now){
 // ---------- 启动 ----------
 function init(){
   loadStore();
+  loadPlayerProfile();
   buildGround();
   buildDust();
   buildEnemySpriteCache();
   updateHUD();
   showOverlay(menuHTML());
+  if(!playerNick) openNickModal(false);
+  else reportVisit();
   requestAnimationFrame(frame);
 }
 init();

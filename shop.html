@@ -33,6 +33,10 @@ h1{font-size:clamp(19px,3vw,26px);margin:0;font-weight:900;letter-spacing:2px;wh
 .hint{margin:0;font-size:12.5px;color:#9db0dd;line-height:1.6;background:rgba(20,32,62,.65);border:1px solid rgba(100,135,230,.22);border-radius:10px;padding:8px 12px}
 .hint b{color:#ffd76a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.sect{margin:6px 2px 0;font-size:16px;font-weight:800;color:#f2f6ff;letter-spacing:1px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sect small{font-size:12px;font-weight:500;color:#9db0dd;letter-spacing:0}
+.curgrid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+.curpv{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 .card{
   display:flex;flex-direction:column;background:rgba(14,21,44,.92);
   border:1.5px solid rgba(100,130,230,.26);border-radius:14px;overflow:hidden;transition:.15s;
@@ -73,7 +77,7 @@ h1{font-size:clamp(19px,3vw,26px);margin:0;font-weight:900;letter-spacing:2px;wh
   .diabox{margin-left:0;padding:4px 10px}
   .diabox b{font-size:17px}
   .ownbox{display:none}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+  .grid,.curgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 }
 @media (max-height:520px) and (orientation:landscape){
   body{padding:6px 8px 18px}
@@ -84,7 +88,8 @@ h1{font-size:clamp(19px,3vw,26px);margin:0;font-weight:900;letter-spacing:2px;wh
   .diabox{padding:3px 9px}
   .diabox b{font-size:16px}
   .hint{font-size:11px;padding:5px 9px;line-height:1.45}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px}
+  .grid,.curgrid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px}
+  .sect{font-size:14px;margin-top:2px}
   .pv{height:86px}
   .pv img{max-height:78px;max-width:82%}
   .body{padding:6px 8px 8px;gap:2px}
@@ -103,9 +108,12 @@ h1{font-size:clamp(19px,3vw,26px);margin:0;font-weight:900;letter-spacing:2px;wh
     <div class="diabox">💎 <b id="diaNum">0</b><span>当前钻石</span></div>
     <div class="ownbox" id="ownNum"></div>
   </header>
-  <p class="hint">每个皮肤可<b>免费体验 1 次</b>（装备后以对应角色开局消耗，本局结束自动换回原版）；永久解锁需 <b>10 💎</b>。钻石通过通关（+5 颗/次）与击败 Boss 宝箱（每局最多 +3 颗）获得；皮肤只改变外观，不影响受击判定与角色属性。</p>
+  <p class="hint">角色皮肤每个可<b>免费体验 1 次</b>（装备后以对应角色开局消耗，本局结束自动换回原版），永久解锁需 <b>10 💎</b>；电脑端鼠标皮肤默认「星辉指针」免费使用，<b>魔法杖</b> 与 <b>闪电</b> 每个 <b>3 💎</b> 永久解锁。钻石通过通关（+5 颗/次）与击败 Boss 掉落（概率逐颗掉落，正常模式每局最多 2 颗，困难/无尽每局最多 4 颗）获得；皮肤与鼠标只改变外观，不影响受击判定与角色属性。</p>
+  <h2 class="sect">角色皮肤 <small id="skinOwn"></small></h2>
   <div class="grid" id="grid"><p class="empty">正在读取皮肤配置…</p></div>
-  <p class="foot">装备皮肤后请返回主菜单，选择对应角色（星使 / 焰灵 / 雷卫）开局即可生效；存档保存在当前浏览器。</p>
+  <h2 class="sect">鼠标皮肤 <small id="curOwn"></small><small>电脑端战斗中使用</small></h2>
+  <div class="grid curgrid" id="curGrid"><p class="empty">正在读取鼠标皮肤…</p></div>
+  <p class="foot">角色皮肤装备后请返回主菜单，选择对应角色（星使 / 焰灵 / 雷卫）开局生效；鼠标皮肤解锁/装备后电脑端返回游戏立即生效；存档保存在当前浏览器。</p>
 </div>
 <div id="toast"></div>
 <script src="skins.js"></script>
@@ -118,16 +126,28 @@ const CHARS={
   storm:{name:'雷卫',color:'#b07cff'},
 };
 const SKINS=Array.isArray(window.SKINS)?window.SKINS:[];
-const meta={diamonds:3, skins:{}};
+const CURSORS=Array.isArray(window.CURSOR_SKINS)?window.CURSOR_SKINS:[];
+const meta={diamonds:3, skins:{}, cursors:{equipped:'default', owned:{}}};
 let arm=null, armTimer=0, toastTimer=0;
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function skinState(id){ if(!meta.skins[id]) meta.skins[id]={owned:false, trialUsed:false, equipped:false}; return meta.skins[id]; }
-function saveMeta(){ if(!SKINS.length) return; try{ localStorage.setItem(LS_META, JSON.stringify({diamonds:meta.diamonds, skins:meta.skins})); }catch(e){} }
+function saveMeta(){ if(!SKINS.length && !CURSORS.length) return; try{ localStorage.setItem(LS_META, JSON.stringify({diamonds:meta.diamonds, skins:meta.skins, cursors:meta.cursors})); }catch(e){} }
+function cursorOwned(id){ return id==='default' || !!(meta.cursors && meta.cursors.owned && meta.cursors.owned[id]); }
+function cursorEquippedId(){
+  const cur=meta.cursors;
+  if(cur && cur.equipped && cur.equipped!=='default'){
+    const c=CURSORS.find(x=>x.id===cur.equipped);
+    if(c && cursorOwned(c.id)) return c.id;
+  }
+  return 'default';
+}
+function equipCursor(id){ meta.cursors.equipped = id==='default' ? 'default' : id; }
 function loadMeta(){
   try{
     const m=JSON.parse(localStorage.getItem(LS_META));
+    let changed=false;
     if(m && Number.isFinite(m.diamonds)) meta.diamonds=Math.max(0,Math.floor(m.diamonds));
-    else { meta.diamonds=3; saveMeta(); }
+    else { meta.diamonds=3; changed=true; }
     meta.skins={};
     if(m && m.skins && typeof m.skins==='object'){
       for(const s of SKINS){
@@ -139,7 +159,29 @@ function loadMeta(){
         }
       }
     }
-  }catch(e){ meta.diamonds=3; meta.skins={}; }
+    meta.cursors={equipped:'default', owned:{}};
+    if(m && m.cursors && typeof m.cursors==='object'){
+      const own=m.cursors.owned;
+      if(own && typeof own==='object'){
+        for(const c of CURSORS){ if(c.id!=='default' && own[c.id]) meta.cursors.owned[c.id]=true; }
+      }
+      const eq=m.cursors.equipped;
+      if(eq && eq!=='default' && meta.cursors.owned[eq]) meta.cursors.equipped=eq;
+    }
+    // 同角色只能装备一个皮肤（帕恰狗改绑雷卫后的旧存档可能和库洛米同时装备）
+    const eqByChar={};
+    for(const s of SKINS){
+      const st=meta.skins[s.id]; if(!st || !st.equipped) continue;
+      if(eqByChar[s.charId]){ meta.skins[eqByChar[s.charId]].equipped=false; changed=true; }
+      eqByChar[s.charId]=s.id;
+    }
+    // 旧存档迁移：帕恰狗此前绑定焰灵，改绑雷卫后自动选中雷卫
+    if(meta.skins.pochacco && meta.skins.pochacco.equipped){
+      let cur=null; try{ cur=localStorage.getItem(LS_CHAR); }catch(e){}
+      if(cur==='flame'){ try{ localStorage.setItem(LS_CHAR,'storm'); }catch(e){} changed=true; }
+    }
+    if(changed) saveMeta();
+  }catch(e){ meta.diamonds=3; meta.skins={}; meta.cursors={equipped:'default', owned:{}}; }
 }
 function equipSkin(s){
   for(const o of SKINS){ if(o.charId===s.charId) skinState(o.id).equipped=false; }
@@ -180,16 +222,115 @@ function cardHTML(s){
     +'<div class="sub">'+esc(sub)+'</div>'
     +'<button class="act '+cls+'" data-id="'+esc(s.id)+'">'+esc(label)+'</button></div></div>';
 }
+const CUR_PV={default:{s:2.4,x:72,y:22}, wand:{s:2.5,x:78,y:30}, bolt:{s:3.0,x:82,y:30}};
+function cursorCardHTML(c){
+  const eq=cursorEquippedId()===c.id;
+  const owned=cursorOwned(c.id);
+  const buying=arm && arm.id===c.id && performance.now()<arm.until;
+  let label='', cls='';
+  if(c.id==='default'){
+    if(eq){ label='✓ 默认使用中'; cls='own on'; }
+    else { label='使用默认鼠标'; cls='own'; }
+  }else if(owned){
+    if(eq){ label='✓ 已装备 · 点击卸下'; cls='own on'; }
+    else { label='装备'; cls='own'; }
+  }else if(buying){
+    label='再点一次确认 · -'+c.price+'💎'; cls='buy arm';
+  }else if(meta.diamonds>=c.price){
+    label='💎 '+c.price+' 解锁（永久）'; cls='buy';
+  }else{
+    label='💎 '+c.price+' 解锁 · 钻石不足'; cls='buy locked';
+  }
+  const sub=c.id==='default' ? (c.desc||'免费默认鼠标') : (owned ? '已拥有 · 电脑端战斗生效' : '未解锁 · 解锁后电脑端战斗生效');
+  return '<div class="card cur'+(eq?' eq':'')+'" style="--c:'+c.color+'">'
+    +'<div class="pv"><canvas class="curpv" data-cur="'+esc(c.id)+'" width="220" height="150"></canvas></div>'
+    +'<div class="body"><div class="name">'+esc(c.name)+' <span class="tag">鼠标皮肤</span></div>'
+    +'<div class="sub">'+esc(sub)+'</div>'
+    +'<button class="act '+cls+'" data-cur-id="'+esc(c.id)+'">'+esc(label)+'</button></div></div>';
+}
+function drawCursorPreviews(){
+  const list=document.querySelectorAll('canvas.curpv');
+  if(list.length){
+    const t=performance.now()/1000;
+    for(const cv of list){
+      const id=cv.dataset.cur, pv=CUR_PV[id]||CUR_PV.default;
+      const c=cv.getContext('2d');
+      c.setTransform(1,0,0,1,0,0);
+      c.clearRect(0,0,cv.width,cv.height);
+      c.save();
+      c.translate(pv.x,pv.y);
+      c.scale(pv.s,pv.s);
+      if(window.drawCursorArt) window.drawCursorArt(c,id,t);
+      c.restore();
+    }
+  }
+  requestAnimationFrame(drawCursorPreviews);
+}
 function render(){
   document.getElementById('diaNum').textContent=meta.diamonds;
   const owned=SKINS.filter(s=>skinState(s.id).owned).length;
   document.getElementById('ownNum').textContent='已拥有 '+owned+'/'+SKINS.length;
+  const so=document.getElementById('skinOwn'); if(so) so.textContent='已拥有 '+owned+'/'+SKINS.length;
   const grid=document.getElementById('grid');
   if(!SKINS.length){
     grid.innerHTML='<p class="empty">没有读取到皮肤配置。<br>请确认 skins.js 与 shop.html 放在同一个文件夹，并一起上传。</p>';
+  }else{
+    grid.innerHTML=SKINS.map(cardHTML).join('');
+  }
+  const cg=document.getElementById('curGrid');
+  if(cg){
+    const curOwned=CURSORS.filter(c=>cursorOwned(c.id)).length;
+    const co=document.getElementById('curOwn'); if(co) co.textContent='已拥有 '+curOwned+'/'+CURSORS.length;
+    if(!CURSORS.length){
+      cg.innerHTML='<p class="empty">没有读取到鼠标皮肤配置。</p>';
+    }else{
+      cg.innerHTML=CURSORS.map(cursorCardHTML).join('');
+    }
+  }
+}
+function onCursorClick(id){
+  const c=CURSORS.find(x=>x.id===id); if(!c) return;
+  const now=performance.now();
+  if(c.id==='default'){
+    if(cursorEquippedId()!=='default'){
+      equipCursor('default'); arm=null;
+      if(armTimer){ clearTimeout(armTimer); armTimer=0; }
+      saveMeta(); toast('已换回默认鼠标「'+c.name+'」'); render();
+    }
     return;
   }
-  grid.innerHTML=SKINS.map(cardHTML).join('');
+  if(cursorOwned(c.id)){
+    if(cursorEquippedId()===c.id){
+      equipCursor('default'); arm=null; saveMeta();
+      toast('已卸下鼠标皮肤「'+c.name+'」，换回默认鼠标'); render();
+    }else{
+      equipCursor(c.id); arm=null; saveMeta();
+      toast('已装备鼠标皮肤「'+c.name+'」，电脑端返回游戏立即生效'); render();
+    }
+    return;
+  }
+  if(arm && arm.id===id && now<arm.until){
+    if(meta.diamonds>=c.price){
+      meta.diamonds-=c.price;
+      meta.cursors.owned[c.id]=true;
+      meta.cursors.equipped=c.id;
+      arm=null;
+      if(armTimer){ clearTimeout(armTimer); armTimer=0; }
+      saveMeta();
+      toast('🎉 已永久解锁并装备鼠标皮肤「'+c.name+'」（剩余 💎 '+meta.diamonds+'）');
+      render(); return;
+    }
+    arm=null; toast('💎 钻石不足'); render(); return;
+  }
+  if(meta.diamonds<c.price){
+    toast('💎 钻石不足，还需 '+(c.price-meta.diamonds)+' 颗');
+    return;
+  }
+  arm={id, until:now+3500};
+  if(armTimer) clearTimeout(armTimer);
+  armTimer=setTimeout(()=>{ armTimer=0; if(arm && arm.id===id){ arm=null; render(); } }, 3550);
+  toast('再点一次确认扣除 '+c.price+' 💎 解锁鼠标皮肤');
+  render();
 }
 function onClick(id){
   const s=SKINS.find(x=>x.id===id); if(!s) return;
@@ -238,8 +379,14 @@ document.getElementById('grid').addEventListener('click', ev=>{
   if(!b) return;
   onClick(b.dataset.id);
 });
+document.getElementById('curGrid').addEventListener('click', ev=>{
+  const b=ev.target.closest && ev.target.closest('button[data-cur-id]');
+  if(!b) return;
+  onCursorClick(b.dataset.curId);
+});
 loadMeta();
 render();
+requestAnimationFrame(drawCursorPreviews);
 </script>
 </body>
 </html>
