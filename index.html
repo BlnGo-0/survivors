@@ -398,8 +398,7 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
     <div id="nickModal" class="hidden">
       <div class="nickbox">
         <h2 id="nickTitle">请输入游戏昵称</h2>
-        <p>填写一个游戏昵称即可开始（最多 16 个字，仅用于统计游玩人数，随时可以修改）。</p>
-        <input id="nickInput" maxlength="16" placeholder="例如：小明" autocomplete="off" spellcheck="false">
+        <input id="nickInput" maxlength="16" placeholder="输入昵称" autocomplete="off" spellcheck="false">
         <div id="nickErr"></div>
         <button class="btn primary big" id="nickOk">确认，开始游戏 ▶</button>
       </div>
@@ -418,7 +417,8 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
 const BASE_W=960, H=600, TAU=Math.PI*2; // 基准逻辑分辨率 16:10；手机横屏与电脑端宽屏时逻辑宽度 W 按可用舞台宽高比动态加宽（高度 H 不变）
 let W=BASE_W;
 const RUN_TIME=600;          // 存活 10 分钟获胜
-const AWAKEN_UNLOCK_T=480;   // 8:00 后解锁 Lv.5 满级与觉醒（武器/被动均适用）
+const AWAKEN_ONE_T=300;      // 5:00 后允许先将 1 个技能（武器/被动均可）升至 Lv.5 满级
+const AWAKEN_MULTI_T=420;    // 7:00 后解除数量限制，多个技能都可升至 Lv.5 满级
 const MAX_ENEMIES=350;        // 敌人数量上限兜底（各模式实际以 maxEnemies / endlessMaxEnemies 为准）
 const FAR_AI_DIST=700;       // 离玩家超过此距离的普通怪降低 AI 更新频率（保持速度，仅降 CPU 开销）
 const RING_WARN=2.4;         // 环形合围提前预警时长（秒）：红灯亮起 + 绿色缺口提示
@@ -595,7 +595,7 @@ const MODES={
   },
 };
 
-// 武器等级 1~5（Lv.4 紫卡、Lv.5 满级金卡并触发质变；8:00 前不提供 Lv.5）
+// 武器等级 1~5（Lv.4 紫卡、Lv.5 满级金卡并触发质变；5:00 前不提供 Lv.5，5:00~7:00 最多满级 1 个技能，7:00 后不限）
 // 平衡：保留 Lv.1 基础手感，主要压低 Lv.2~5 的伤害/冷却成长，避免多武器叠加后清屏过快
 function wBolt(lv){ return {count: lv>=5?10:lv, dmg:15+(lv-1)*7, cd:0.88-(lv-1)*0.065, pierce: lv>=5?2:(lv>=3?1:0)}; }
 function wOrbit(lv){ return {orbs:Math.min(5,1+Math.ceil(lv*0.8)), dmg:14+(lv-1)*4.5, radius:68+(lv-1)*7, spin:2.28+(lv-1)*0.14}; }
@@ -723,11 +723,20 @@ function reportVisit(){
     fetch(STATS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:visitorId,name:playerNick}),keepalive:true}).catch(()=>{});
   }catch(e){}
 }
+// 对局上报（开局/结束）：地址由 STATS_API 推导（.../api/visit → .../api/run），STATS_API 留空则不上报；失败静默，不影响游戏
+const STATS_RUN_API=STATS_API?STATS_API.replace(/\/api\/visit$/,'/api/run'):'';
+function reportRun(ev){
+  if(!STATS_RUN_API || !playerNick || !visitorId) return;
+  try{
+    const body=Object.assign({id:visitorId,name:playerNick}, ev);
+    fetch(STATS_RUN_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
 function openNickModal(edit){
   const m=el('nickModal'), inp=el('nickInput'), err=el('nickErr'), tt=el('nickTitle'), ok=el('nickOk');
   if(!m) return;
   if(tt) tt.textContent=edit?'修改游戏昵称':'请输入游戏昵称';
-  if(ok) ok.textContent=edit?'保存昵称':'确认，开始游戏 ▶';
+  if(ok) ok.textContent=edit?'保存昵称':'开始游戏 ▶';
   if(inp) inp.value=edit?playerNick:'';
   if(err) err.textContent='';
   m.classList.remove('hidden');
@@ -742,7 +751,7 @@ function closeNickModal(){
 function submitNick(){
   const inp=el('nickInput'), err=el('nickErr');
   const v=(inp.value||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,16);
-  if(!v){ err.textContent='请先填写游戏昵称再开始哦'; try{inp.focus();}catch(e){} return; }
+  if(!v){ err.textContent='请先填写昵称'; try{inp.focus();}catch(e){} return; }
   playerNick=v;
   try{ localStorage.setItem(LS_NICK, playerNick); }catch(e){}
   closeNickModal();
@@ -1070,9 +1079,11 @@ function tjRunStart(){
   const p=state.player; if(!p) return;
   let skin='none';
   try{ if(typeof activeSkinForChar==='function'){ const sk=activeSkinForChar(p.char.id); if(sk) skin=sk.id; } }catch(e){}
-  tjRun={t0:Date.now(), mode:state.mode, char:p.char.id, skin:skin};
+  tjRun={t0:Date.now(), mode:state.mode, char:p.char.id, skin:skin, runId:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
   // m=模式 c=角色 s=皮肤 t=是否触屏
   tjPush('start','m='+tjRun.mode+';c='+tjRun.char+';s='+tjRun.skin+';t='+(IS_TOUCH?1:0));
+  // 对局统计后端（POST /api/run）：开局
+  reportRun({event:'start', runId:tjRun.runId, mode:tjRun.mode, char:tjRun.char, skin:tjRun.skin});
 }
 function tjRunEnd(result){
   if(!tjRun) return;
@@ -1082,6 +1093,8 @@ function tjRunEnd(result){
   // r=结果 m=模式 c=角色 s=皮肤 d=实际耗时(秒) t=游戏内时长(秒) l=等级 k=击杀 e=是否无尽；事件数值=游戏内时长
   const label='r='+result+';m='+rt.mode+';c='+rt.char+';s='+rt.skin+';d='+wall+';t='+tgame+';l='+(state.level||0)+';k='+(state.kills||0)+';e='+(state.endless?1:0);
   tjPush('end',label,tgame);
+  // 对局统计后端（POST /api/run）：结束（通关/失败/中途退出），带时长、等级、击杀、是否无尽
+  reportRun({event:'end', runId:rt.runId, result:result, dur:wall, tgame:tgame, level:state.level||0, kills:state.kills||0, endless:state.endless?1:0, mode:rt.mode, char:rt.char, skin:rt.skin});
 }
 let tjLeaveSent=false;
 function tjLeave(){
@@ -1736,11 +1749,24 @@ function addXp(v){
   }
   else if(leveled && state.screen==='levelup'){ /* 已在选卡中，待选完继续 */ }
 }
-function canAwakenNow(){ return state.time>=AWAKEN_UNLOCK_T || state.endless; }
-// 是否还存在可选的武器/被动强化（与 genChoices 的候选条件保持一致）；全部满级或 8:00 前 Lv.5 锁定时为 false
+// 7:00 后（或无尽模式）Lv.5 满级不限数量
+function canAwakenNow(){ return state.time>=AWAKEN_MULTI_T || state.endless; }
+// 是否已有任何一个技能达到 Lv.5 满级
+function hasMaxedSkill(p){
+  if(!p) return false;
+  for(const w of p.weapons){ const def=WEAPONS[w.id]; if(def && w.lv>=def.maxLv) return true; }
+  for(const id in p.passives){ const def=PASSIVES[id]; if(def && p.passives[id]>=def.maxLv) return true; }
+  return false;
+}
+// 当前是否还能给某个技能升到 Lv.5：5:00 前不能；5:00~7:00 只允许第一个满级技能；7:00 后不限
+function canAwakenOneSkill(p){
+  if(canAwakenNow()) return true;
+  return state.time>=AWAKEN_ONE_T && !hasMaxedSkill(p||state.player);
+}
+// 是否还存在可选的武器/被动强化（与 genChoices 的候选条件保持一致）；全部满级或 Lv.5 锁定时为 false
 function upgradeAvailable(){
   const p=state.player; if(!p) return false;
-  const canAwaken=canAwakenNow();
+  const canAwaken=canAwakenOneSkill(p);
   for(const w of p.weapons){
     const def=WEAPONS[w.id];
     if(w.lv<def.maxLv){ const nl=w.lv+1; if(nl<def.maxLv || canAwaken) return true; }
@@ -1777,7 +1803,7 @@ function autoResolveLevels(){
 }
 function genChoices(){
   const p=state.player;
-  const canAwaken=canAwakenNow();
+  const canAwaken=canAwakenOneSkill(p);
   const wOps=[], pOps=[];
   for(const w of p.weapons){
     const def=WEAPONS[w.id];
@@ -1803,7 +1829,7 @@ function genChoices(){
   }
   shuffle(wOps); shuffle(pOps);
   const out=[];
-  // 8:00 解锁觉醒后的第一次选卡：保底出现一张 Lv.5 金卡
+  // 5:00 开放满级后的第一次选卡：保底出现一张 Lv.5 金卡
   let gifted=false;
   if(canAwaken && (state.awakenGift || (state.endless && endlessPhaseIdx()===0))){
     const golds=wOps.concat(pOps).filter(c=>c.lv===5);
@@ -1832,6 +1858,13 @@ function upgradeFlash(c,maxLv){
   if(c.lv===maxLv-1) return 'purple';
   return '';
 }
+function awakenLockNote(c){
+  if(c.lv!==4) return '';
+  if(canAwakenNow()) return '';
+  if(state.time<AWAKEN_ONE_T) return '\n（Lv.5 满级将在 5:00 解锁：可先满级 1 个技能，7:00 后不限数量）';
+  if(hasMaxedSkill(state.player)) return '\n（已有 1 个满级技能，7:00 后可继续满级更多技能）';
+  return '';
+}
 function choiceInfo(c){
   const p=state.player;
   if(c.type==='weapon-new'){
@@ -1840,7 +1873,7 @@ function choiceInfo(c){
   }
   if(c.type==='weapon-up'){
     const def=WEAPONS[c.id], w=p.weapons.find(x=>x.id===c.id);
-    const lockNote=(!canAwakenNow() && c.lv===def.maxLv-1)?'\n（Lv.'+def.maxLv+' 满级觉醒将在 8:00 解锁）':'';
+    const lockNote=awakenLockNote(c);
     return {
       icon:def.icon,color:def.color,title:def.name,
       tag:'武器强化 Lv.'+w.lv+' → Lv.'+c.lv,lv:c.lv,max:def.maxLv,
@@ -1854,7 +1887,7 @@ function choiceInfo(c){
   }
   if(c.type==='passive-up'){
     const def=PASSIVES[c.id], cur=p.passives[c.id];
-    const lockNote=(!canAwakenNow() && c.lv===def.maxLv-1)?'\n（Lv.'+def.maxLv+' 满级觉醒将在 8:00 解锁）':'';
+    const lockNote=awakenLockNote(c);
     return {
       icon:def.icon,color:'#7fe3a0',title:def.name,
       tag:'被动强化 Lv.'+cur+' → Lv.'+c.lv,lv:c.lv,max:def.maxLv,
@@ -3098,7 +3131,7 @@ function update(dt){
   state.cam.x+=(tx-state.cam.x)*kk; state.cam.y+=(ty-state.cam.y)*kk;
   state.flash=Math.max(0,state.flash-dt*2.2);
 
-  // 时间事件（环形合围加密为 6 次：2:15 / 3:45 / 5:30 / 7:00 / 8:30 / 9:45）
+  // 时间事件（环形合围加密为 6 次：2:15 / 3:45 / 5:30 / 7:00 / 8:30 / 9:45；5:00 开放单技能满级、7:00 解除满级数量限制）
   const evs=[
     [60, ()=>spawnEarlyCasters()],
     [75, ()=>showBanner('骸骨出没','新敌人：骸骨')],
@@ -3109,10 +3142,11 @@ function update(dt){
     [210, ()=>showBanner('女巫成群','咒术师开始成群出现，注意红色咒弹！')],
     [225, ()=>startRingWave(0)],
     [240, ()=>showBanner('影狼出没','新敌人：影狼 — 速度极快，甩不掉！')],
-    [300, ()=>spawnBoss()],
+    [300, ()=>{ spawnBoss(); state.awakenGift=true; }],
+    [303, ()=>{ if(!isEndless()) showBanner('满级解锁','5:00 已到：可先将 1 个技能升至 Lv.5 满级，7:00 后不限数量！', true); }],
     [330, ()=>startRingWave(1)],
     [420, ()=>startRingWave(1)],
-    [480, ()=>{ state.awakenGift=true; if(!isEndless()) showBanner('觉醒解锁','8:00 已到：Lv.5 满级质变现已开放，最后冲刺！', true); }],
+    [423, ()=>{ if(!isEndless()) showBanner('满级解禁','7:00 已到：Lv.5 满级不再限数量，全力觉醒冲刺！', true); }],
     [510, ()=>startRingWave(2)],
     [585, ()=>startRingWave(2)],
   ];
