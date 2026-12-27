@@ -340,6 +340,15 @@ html.mobile-ui:not(.portrait-ok) #btnDash{width:60px;height:60px;right:76px;bott
 html.mobile-ui:not(.portrait-ok) #btnThunder{width:60px;height:60px;right:76px;bottom:74px;font-size:10px}
 html.mobile-ui:not(.portrait-ok) #btnHeal{width:60px;height:60px;right:76px;bottom:148px;font-size:10px}
 html.mobile-ui:not(.portrait-ok) #btnNuke{width:52px;height:52px;right:18px;bottom:190px;font-size:9px}
+/* 手机端 / 低特效模式关闭毛玻璃（backdrop-filter 在部分手机浏览器里每帧重算，会严重掉帧；微信内置浏览器很多版本直接忽略它所以不卡） */
+html.mobile-ui header#hud, html.mobile-ui #bossBar, html.mobile-ui #overlay, html.mobile-ui #nickModal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.mobile-ui header#hud{background:rgba(16,23,46,.9)}
+html.mobile-ui #bossBar{background:rgba(10,6,20,.9)}
+html.mobile-ui #overlay{background:rgba(5,8,20,.9)}
+html.mobile-ui #nickModal{background:rgba(5,8,20,.94)}
+html.low-fx header#hud, html.low-fx #bossBar, html.low-fx #overlay, html.low-fx #nickModal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.low-fx header#hud{background:rgba(16,23,46,.9)}
+html.low-fx #bossBar{background:rgba(10,6,20,.9)}
 html.force-landscape #rotateHint{display:none!important}
 html.force-landscape,html.force-landscape body{overflow:hidden;height:100vh;height:100dvh;width:100vw}
 html.force-landscape #app{
@@ -457,6 +466,10 @@ const MAX_VIEW_W=1600; // 宽屏逻辑宽度上限（手机横屏与电脑宽屏
 function recalcBaseDpr(){ BASE_DPR=Math.min(2, window.devicePixelRatio||1, Math.sqrt(MAX_RENDER_PIXELS/(W*H))); }
 let BASE_DPR=Math.min(2, window.devicePixelRatio||1, Math.sqrt(MAX_RENDER_PIXELS/(W*H)));
 let renderDpr=BASE_DPR, lowFx=false;
+function setLowFx(v){
+  lowFx=!!v;
+  try{ document.documentElement.classList.toggle('low-fx', lowFx); }catch(e){}
+}
 // vsyncMs：估算的屏幕刷新间隔（60Hz≈16.7ms）；warm：开局预热剩余秒数，期间不做掉帧判定
 const perf={avgMs:16.7,bad:0,good:0,hudNext:0,vsyncMs:16.7,warm:0,bad2:0};
 function applyRenderDpr(){
@@ -1248,7 +1261,7 @@ function startGame(){
   state.cardArm=-1; state.cardArmUntil=0; state.lastCharPick=null;
   // 清空上一局/开局的性能统计，避免开局卡顿被当成持续掉帧而误开低特效
   perf.avgMs=perf.vsyncMs; perf.bad=0; perf.good=0; perf.warm=1.5; perf.bad2=0;
-  if(lowFx || renderDpr!==BASE_DPR){ lowFx=false; renderDpr=BASE_DPR; applyRenderDpr(); }
+  if(lowFx || renderDpr!==BASE_DPR){ setLowFx(false); renderDpr=BASE_DPR; applyRenderDpr(); }
   tjRunStart();
   hideOverlay();
   updateLoadout();
@@ -6573,7 +6586,7 @@ function frame(now){
       if(perf.avgMs>enter) perf.bad++;
       else perf.bad=Math.max(0,perf.bad-1);
       if(perf.bad>=8){
-        lowFx=true; renderDpr=Math.min(BASE_DPR,1.5); applyRenderDpr();
+        setLowFx(true); renderDpr=Math.min(BASE_DPR,1.5); applyRenderDpr();
         perf.good=0; perf.bad2=0;
       }
     }else{
@@ -6582,7 +6595,7 @@ function frame(now){
       if(renderDpr>1){
         if(perf.avgMs>30) perf.bad2++;
         else perf.bad2=Math.max(0,perf.bad2-1);
-        if(perf.bad2>=30){ renderDpr=1; applyRenderDpr(); perf.bad2=0; }
+        if(perf.bad2>=15){ renderDpr=1; applyRenderDpr(); perf.bad2=0; }
       }
       // 退出阈值随屏幕刷新率调整：60Hz 满帧约 16.7ms，固定 16.5ms 会导致永远无法恢复完整画质
       // 不再要求场上怪物 <300：怪多但帧率达标时也能恢复完整画质（子弹贴纸等不再被永久简化）
@@ -6590,18 +6603,19 @@ function frame(now){
       if(perf.avgMs<exit) perf.good++;
       else perf.good=0;
       if(perf.good>=240){
-        lowFx=false; renderDpr=BASE_DPR; applyRenderDpr();
+        setLowFx(false); renderDpr=BASE_DPR; applyRenderDpr();
         perf.bad=0; perf.avgMs=perf.vsyncMs; perf.bad2=0;
       }
     }
   }else if(state.screen==='menu' && lowFx){
-    lowFx=false; renderDpr=BASE_DPR; applyRenderDpr();
+    setLowFx(false); renderDpr=BASE_DPR; applyRenderDpr();
   }
   if(state.screen==='play' && state.hitstop>0){
     state.hitstop=Math.max(0,state.hitstop-dt);
   }else if(state.screen==='play'){
     let remain=dt, guard=0;
-    const maxSteps=lowFx?2:6;
+    // 无论是否低特效都最多追 6 步（dt 上限 0.1s，可保证低到 10fps 仍按真实时间运行；之前 lowFx 只追 2 步，15fps 时会变成 0.5 倍速慢动作）
+    const maxSteps=6;
     while(remain>0.00001 && guard++<maxSteps){
       const step=Math.min(remain,1/60);
       update(step);
