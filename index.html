@@ -704,7 +704,7 @@ const ETYPES={
 
 // ---------- 本地存储 ----------
 const LS_BEST='nf_surv_best_v2', LS_BEST_OLD='nf_surv_best_v1', LS_SET='nf_surv_set_v1', LS_META='nf_surv_meta_v2', LS_ENDLESS='nf_surv_endless_v1', LS_CHAR='nf_surv_char_v1', LS_NICK='nf_surv_nick_v1', LS_VID='nf_surv_vid_v1';
-// 玩家昵称统计服务地址：Cloudflare Pages 项目 survivors-players 的后端（代码在 push/pages/，复用 KV）；留空则不上报
+// 玩家昵称统计服务地址：Cloudflare Pages 项目 survivors-players 的后端（代码在仓库外 ../server/pages/，复用 KV）；留空则不上报
 const STATS_API='https://survivors-players.pages.dev/api/visit';
 let playerNick='', visitorId='', nickModalOpen=false;
 function loadPlayerProfile(){
@@ -722,6 +722,25 @@ function reportVisit(){
   try{
     fetch(STATS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({id:visitorId,name:playerNick}, clientInfo())),keepalive:true}).catch(()=>{});
   }catch(e){}
+}
+// 提交昵称前先让后端检查是否重名；返回 {ok:true} 或 {ok:false,message:'名称已有，请换一个'}；网络异常时放行（避免统计服务故障导致不能玩）
+function checkNickName(name){
+  return new Promise(resolve=>{
+    if(!STATS_API || !visitorId) return resolve({ok:true});
+    let done=false;
+    const finish=r=>{ if(done) return; done=true; clearTimeout(timer); resolve(r); };
+    const timer=setTimeout(()=>finish({ok:true}), 6000);
+    try{
+      fetch(STATS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({id:visitorId,name}, clientInfo()))})
+        .then(r=>r.json().catch(()=>({})).then(j=>({status:r.status, j})))
+        .then(({status,j})=>{
+          if(j && j.ok===false && (j.error==='name_taken' || status===409)) finish({ok:false, message:j.message||'名称已有，请换一个'});
+          else if(j && j.ok===false) finish({ok:false, message:j.error||'昵称不可用，请换一个'});
+          else finish({ok:true});
+        })
+        .catch(()=>finish({ok:true}));
+    }catch(e){ finish({ok:true}); }
+  });
 }
 // 设备信息（只收集粗粒度类型：手机/电脑、浏览器、系统、屏幕尺寸；不收集 IP、型号等敏感信息）
 function clientInfo(){
@@ -765,11 +784,12 @@ function openNickModal(edit){
   const m=el('nickModal'), inp=el('nickInput'), err=el('nickErr'), tt=el('nickTitle'), ok=el('nickOk');
   if(!m) return;
   if(tt) tt.textContent=edit?'修改游戏昵称':'请输入游戏昵称';
-  if(ok) ok.textContent=edit?'保存昵称':'开始游戏 ▶';
+  if(ok){ ok.textContent=edit?'保存昵称':'开始游戏 ▶'; ok.disabled=false; }
   if(inp) inp.value=edit?playerNick:'';
   if(err) err.textContent='';
   m.classList.remove('hidden');
   nickModalOpen=true;
+  nickSubmitting=false;
   setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 30);
 }
 function closeNickModal(){
@@ -777,16 +797,30 @@ function closeNickModal(){
   if(m) m.classList.add('hidden');
   nickModalOpen=false;
 }
+let nickSubmitting=false;
 function submitNick(){
-  const inp=el('nickInput'), err=el('nickErr');
+  if(nickSubmitting) return;
+  const inp=el('nickInput'), err=el('nickErr'), ok=el('nickOk');
   const v=(inp.value||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,16);
   if(!v){ err.textContent='请先填写昵称'; try{inp.focus();}catch(e){} return; }
-  playerNick=v;
-  try{ localStorage.setItem(LS_NICK, playerNick); }catch(e){}
-  closeNickModal();
-  reportVisit();
-  if(state.screen==='menu') showOverlay(menuHTML());
-  Sound.init(); Sound.play('ui');
+  const isEdit=!!playerNick;
+  err.textContent='';
+  nickSubmitting=true;
+  if(ok){ ok.disabled=true; ok.textContent='检查昵称中…'; }
+  checkNickName(v).then(res=>{
+    nickSubmitting=false;
+    if(ok){ ok.disabled=false; ok.textContent=isEdit?'保存昵称':'开始游戏 ▶'; }
+    if(!res.ok){
+      err.textContent=res.message||'名称已有，请换一个';
+      try{ inp.focus(); }catch(e){}
+      return;
+    }
+    playerNick=v;
+    try{ localStorage.setItem(LS_NICK, playerNick); }catch(e){}
+    closeNickModal();
+    if(state.screen==='menu') showOverlay(menuHTML());
+    Sound.init(); Sound.play('ui');
+  });
 }
 const WIN_DIAMOND_REWARD=5;
 const BOSS_DIAMOND_MAX=4;        // 困难/无尽模式每局击败 Boss 最多掉落 4 颗钻石
@@ -1108,30 +1142,51 @@ function tjRunStart(){
   const p=state.player; if(!p) return;
   let skin='none';
   try{ if(typeof activeSkinForChar==='function'){ const sk=activeSkinForChar(p.char.id); if(sk) skin=sk.id; } }catch(e){}
-  tjRun={t0:Date.now(), mode:state.mode, char:p.char.id, skin:skin, runId:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+  tjRun={t0:Date.now(), activeMs:0, lastTs:0, quitSent:false, mode:state.mode, char:p.char.id, skin:skin, runId:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
   // m=模式 c=角色 s=皮肤 t=是否触屏
   tjPush('start','m='+tjRun.mode+';c='+tjRun.char+';s='+tjRun.skin+';t='+(IS_TOUCH?1:0));
   // 对局统计后端（POST /api/run）：开局
   reportRun({event:'start', runId:tjRun.runId, mode:tjRun.mode, char:tjRun.char, skin:tjRun.skin, startAt:new Date(tjRun.t0).toISOString()});
 }
+// 存活时长 = 真正在玩的时间（只在 play/升级选卡/复活倒计时 且页面可见时累计，暂停、切后台不算）
+function tjActiveSec(rt){
+  return Math.max(0, Math.round(((rt&&rt.activeMs)||0)/1000));
+}
 function tjRunEnd(result){
   if(!tjRun) return;
   const rt=tjRun; tjRun=null;
-  const wall=Math.max(0, Math.round((Date.now()-rt.t0)/1000));
+  const dur=tjActiveSec(rt);
   const tgame=Math.max(0, Math.round(state.time||0));
-  // r=结果 m=模式 c=角色 s=皮肤 d=实际耗时(秒) t=游戏内时长(秒) l=等级 k=击杀 e=是否无尽；事件数值=游戏内时长
-  const label='r='+result+';m='+rt.mode+';c='+rt.char+';s='+rt.skin+';d='+wall+';t='+tgame+';l='+(state.level||0)+';k='+(state.kills||0)+';e='+(state.endless?1:0);
+  // r=结果 m=模式 c=角色 s=皮肤 d=实际耗时(秒，不含暂停) t=游戏内时长(秒) l=等级 k=击杀 e=是否无尽；事件数值=游戏内时长
+  const label='r='+result+';m='+rt.mode+';c='+rt.char+';s='+rt.skin+';d='+dur+';t='+tgame+';l='+(state.level||0)+';k='+(state.kills||0)+';e='+(state.endless?1:0);
   tjPush('end',label,tgame);
   // 对局统计后端（POST /api/run）：结束（通关/失败/中途退出），带时长、等级、击杀、分数、是否无尽
-  reportRun({event:'end', runId:rt.runId, result:result, dur:wall, tgame:tgame, level:state.level||0, kills:state.kills||0, score:currentScore(), endless:state.endless?1:0, mode:rt.mode, char:rt.char, skin:rt.skin, startAt:new Date(rt.t0).toISOString()});
+  reportRun({event:'end', runId:rt.runId, result:result, dur:dur, tgame:tgame, level:state.level||0, kills:state.kills||0, score:currentScore(), endless:state.endless?1:0, mode:rt.mode, char:rt.char, skin:rt.skin, startAt:new Date(rt.t0).toISOString()});
 }
-// 页面被关闭/刷新时这一局还没结算：用 sendBeacon 补报「中途退出」（通关画面关掉视为通关），同一对局编号之后再结算会更新同一条记录
+function tjRunPayload(rt, extra){
+  return Object.assign({runId:rt.runId, dur:tjActiveSec(rt), tgame:Math.max(0, Math.round(state.time||0)), level:state.level||0, kills:state.kills||0, score:currentScore(), endless:state.endless?1:0, mode:rt.mode, char:rt.char, skin:rt.skin, startAt:new Date(rt.t0).toISOString()}, extra||{});
+}
+// 页面被隐藏/关闭/刷新时这一局还没结算：用 sendBeacon 补报「中途退出」（通关画面关掉视为通关），同一对局编号之后再结算会更新同一条记录
 function tjRunLeave(){
+  if(!tjRun || tjRun.quitSent) return;
+  const rt=tjRun;
+  rt.quitSent=true;
+  reportRunBeacon(Object.assign({event:'end', result:(state.screen==='clear'?'win':'quit')}, tjRunPayload(rt)));
+}
+// 对局心跳：页面开着的对局每分钟上报一次当前进度；后台超过约 2 分半钟没心跳，管理页会自动记为中途退出，不会一直显示「正在玩」
+function tjPing(){
+  if(!tjRun || document.hidden) return;
+  reportRun(Object.assign({event:'ping'}, tjRunPayload(tjRun)));
+}
+// 从后台切回页面继续玩：删掉切后台时先记的「中途退出」，再补一次心跳
+function tjResume(){
   if(!tjRun) return;
   const rt=tjRun;
-  const wall=Math.max(0, Math.round((Date.now()-rt.t0)/1000));
-  const tgame=Math.max(0, Math.round(state.time||0));
-  reportRunBeacon({event:'end', runId:rt.runId, result:(state.screen==='clear'?'win':'quit'), dur:wall, tgame:tgame, level:state.level||0, kills:state.kills||0, score:currentScore(), endless:state.endless?1:0, mode:rt.mode, char:rt.char, skin:rt.skin, startAt:new Date(rt.t0).toISOString()});
+  if(rt.quitSent){
+    rt.quitSent=false;
+    reportRun({event:'resume', runId:rt.runId, mode:rt.mode, char:rt.char, skin:rt.skin, startAt:new Date(rt.t0).toISOString()});
+  }
+  tjPing();
 }
 let tjLeaveSent=false;
 function tjLeave(){
@@ -1144,10 +1199,17 @@ function tjLeave(){
   tjPush('leave',label,stay);
 }
 document.addEventListener('visibilitychange', ()=>{
-  if(document.hidden) tjLeave();
-  else tjLeaveSent=false;
+  if(document.hidden){
+    tjLeave();
+    if(tjRun) tjRunLeave(); // 切到后台/返回聊天/锁屏：先按中途退出记一次；切回来会发 resume 撤销
+  }else{
+    tjLeaveSent=false;
+    if(tjRun) tjResume();
+  }
 });
-window.addEventListener('pagehide', ()=>{ tjLeave(); tjRunLeave(); });
+window.addEventListener('pagehide', ()=>{ tjLeave(); if(tjRun) tjRunLeave(); });
+window.addEventListener('pageshow', ev=>{ if(ev && ev.persisted && tjRun) tjResume(); });
+setInterval(tjPing, 60000);
 function startGame(){
   cancelAim();
   Sound.init();
@@ -6486,6 +6548,13 @@ function frame(now){
   const rawDt=Math.max(0,(now-lastT)/1000); lastT=now;
   let dt=Math.min(rawDt,0.1);
   state.realTime+=dt;
+  // 对局存活时长（不含暂停/切后台）：只在真正在玩（游戏进行/升级选卡/复活倒计时）时累计
+  if(tjRun){
+    const act=!document.hidden && (state.screen==='play'||state.screen==='levelup'||state.screen==='revive');
+    const gap=now-tjRun.lastTs;
+    if(act && tjRun.lastTs && gap>0 && gap<2000) tjRun.activeMs+=gap;
+    tjRun.lastTs=now;
+  }
   if(state.aim && !skillReady(state.aim.skill)) cancelAim();
   const rawMs=Math.min(100,rawDt*1000);
   // 用平滑帧估算屏幕刷新间隔：高负载帧不采信，避免把 vsync 越估越大
