@@ -1374,26 +1374,26 @@ function spawnPoint(){
   return {x:p.x+Math.cos(a)*d, y:p.y+Math.sin(a)*d};
 }
 // ---------- 无尽阶段（10:00 进入无尽后） ----------
-const ENDLESS_HARD_END=1800;      // 30:00 永夜吞没：无尽模式强制结束
-const ENDLESS_EROSION_START=1560; // 26:00 永夜终末：开始受到无视护盾/无敌的侵蚀真伤
-function endlessErosionRate(m){ return m<26?0:1.5+(m-26)*1.8; } // 每秒扣除最大生命百分比：26:00 1.5%/s → 30:00 8.7%/s
+const ENDLESS_HARD_END=2100;      // 35:00 永夜吞没：无尽模式强制结束
+const ENDLESS_EROSION_START=1800; // 30:00 永夜终末：开始受到无视护盾/无敌的侵蚀真伤
+function endlessErosionRate(m){ return m<30?0:Math.min(2.5, 0.5+(m-30)*0.4); } // 每秒扣除最大生命百分比：30:00 0.5%/s → 35:00 2.5%/s（每分钟 +0.4%/s）
 const ENDLESS_PHASES=[
   {key:'a', name:'无尽模式', range:'10:00–14:00', end:840,  sub:'经验 ×1.5、金卡保底，快速补齐满级觉醒'},
   {key:'b', name:'追击阶段', range:'14:00–16:00', end:960,  sub:'怪潮提速合围，边跑边杀，保持移动！'},
   {key:'c', name:'终局阶段', range:'16:00–18:00', end:1080, sub:'黑暗压顶：精英与首领成群，撑住！'},
-  {key:'d', name:'永夜崩坏', range:'18:00–26:00', end:1560, sub:'难度指数攀升，坚持到 26:00 终末阶段'},
-  {key:'e', name:'永夜终末', range:'26:00–30:00', end:0,    sub:'永夜侵蚀无视护盾与无敌，30:00 前必被吞没'},
+  {key:'d', name:'永夜崩坏', range:'18:00–30:00', end:1800, sub:'难度持续攀升，坚持到 30:00 终末阶段'},
+  {key:'e', name:'永夜终末', range:'30:00–35:00', end:0,    sub:'永夜侵蚀无视护盾与无敌，35:00 前必被吞没'},
 ];
 function endlessPhaseIdx(){
   const t=state.time;
-  return t<840?0:(t<960?1:(t<1080?2:(t<1560?3:4)));
+  return t<840?0:(t<960?1:(t<1080?2:(t<1800?3:4)));
 }
 // 无尽血量指数 E(m)：10 分钟=0（8.2×），10~14 缓涨，14~16 追击，16~18 终局，18 后指数加速
 function endlessHpE(m){
   if(m<=14){ return 0.075*(m-10); }
   if(m<=16){ const x=m-14; return 0.30+0.075*x+0.0425*x*x; }
   if(m<=18){ const x=m-16; return 0.535+0.16*x+0.09*x*x; }
-  const s=Math.min(12,m-18), k=0.33;
+  const s=Math.min(12,m-18), k=0.33; // 30:00 后封顶；30~35 靠伤害档位与永夜侵蚀收尾
   return 1.035+(0.34/k)*(Math.exp(k*s)-1);
 }
 function endlessGrow(m){ return Math.exp(endlessHpE(Math.max(10,m))); }
@@ -1407,14 +1407,17 @@ function hpMul(){
   const x=Math.min(m,10)-8;
   return (5.768+1.316*x-0.05*x*x)*mode.hpMul;
 }
+// 无尽伤害倍率：每 5 分钟一档（10~15 1.65× / 15~20 1.85× / 20~25 2.40× / 25~30 3.0×）；
+// 30:00 起到 35:00 从 6.0× 线性涨到 11.0×（每分钟 +1.0×）。单次受伤仍受 45% 最大生命上限保护。
 function dmgMul(){
   const m=state.time/60, mode=curMode();
   if(state.endless && state.time>=RUN_TIME){
     let base;
-    if(m<14) base=1.65+(m-10)*0.075;        // 10~14：1.65 → 1.95
-    else if(m<16) base=1.95+(m-14)*0.225;   // 14~16：1.95 → 2.40
-    else if(m<18) base=2.40+(m-16)*0.40;    // 16~18：2.40 → 3.20
-    else base=3.20*Math.pow(1.18,Math.min(10,m-18)); // 18 后指数增长
+    if(m<15) base=1.65;
+    else if(m<20) base=1.85;
+    else if(m<25) base=2.40;
+    else if(m<30) base=3.00;
+    else base=Math.min(11.0, 6.0+(m-30));
     return base*mode.dmgMul;
   }
   return (1+0.065*m)*mode.dmgMul;
@@ -1512,12 +1515,13 @@ function randomType(){
 }
 // 无尽模式场上常规敌人的目标密度（软上限）：数量随阶段缓涨，避免 15 分钟后怪潮铺满屏幕、无路可走；最终仍受 320 全局上限约束
 function endlessDensityCap(m){
-  if(m<14) return 80+(m-10)*4;            // 10:00 80 → 14:00 96
-  if(m<16) return 96+(m-14)*8;            // 14:00 96 → 16:00 112
-  if(m<18) return 112+(m-16)*10;          // 16:00 112 → 18:00 132
-  if(m<22) return 132+(m-18)*4.5;         // 18:00 132 → 22:00 150
-  if(m<26) return 150+(m-22)*3;           // 22:00 150 → 26:00 162
-  return 162+Math.min(4,m-26)*4;          // 26:00 162 → 30:00 178
+  if(m<14) return 90+(m-10)*6;            // 10:00 90 → 14:00 114
+  if(m<16) return 114+(m-14)*9;           // 14:00 114 → 16:00 132
+  if(m<18) return 132+(m-16)*9;           // 16:00 132 → 18:00 150（15~18 分钟目标 50~150 只）
+  if(m<22) return 150+(m-18)*5;           // 18:00 150 → 22:00 170（18 分钟后适量增加）
+  if(m<26) return 170+(m-22)*5;           // 22:00 170 → 26:00 190
+  if(m<30) return 190+(m-26)*5;           // 26:00 190 → 30:00 210
+  return 210+Math.min(5,m-30)*2;          // 30:00 210 → 35:00 220
 }
 function softMaxEnemies(){
   return (state.endless && state.time>=RUN_TIME)?Math.min(modeMaxEnemies(), Math.round(endlessDensityCap(state.time/60))):modeMaxEnemies();
@@ -1547,11 +1551,12 @@ function baseSpawnRate(){
   const m=state.time/60, mode=curMode();
   if(state.endless && state.time>=RUN_TIME){
     let base;
-    if(m<14) base=16;                        // 10~14：稳定补充，但不再无脑铺满
-    else if(m<16) base=16+(m-14)*1;          // 追击：16 → 18
-    else if(m<18) base=18+(m-16)*1;          // 终局：18 → 20
-    else if(m<26) base=Math.min(24, 20+(m-18)*0.5); // 18~26 缓慢增长，封顶 24/秒
-    else base=Math.min(26, 24+(m-26)*0.5);   // 永夜终末：24 → 26/秒
+    if(m<14) base=18;                        // 10~14：稳定补充，保持适中密度
+    else if(m<16) base=18+(m-14)*1;          // 追击：18 → 20
+    else if(m<18) base=20+(m-16)*1;          // 终局：20 → 22
+    else if(m<26) base=Math.min(28, 22+(m-18)*0.75); // 18~26 缓慢增长，封顶 28/秒
+    else if(m<30) base=Math.min(30, 28+(m-26)*0.5);  // 26~30：28 → 30/秒
+    else base=Math.min(32, 30+(m-30)*0.4);   // 30~35：30 → 32/秒
     return base*mode.spawnMul;
   }
   return (2.4+0.9*m+(m>5?(m-5)*1.0:0)+(m>8?(m-8)*1.4:0))*mode.spawnMul;
@@ -3073,7 +3078,7 @@ function fireWeapon(w){
   else if(w.id==='quake') fireQuake(w);
 }
 
-// 永夜终末（26:00 起）：无视护盾/无敌/护甲的侵蚀真伤，逐渐递增，保证 30:00 前结束战斗
+// 永夜终末（30:00 起）：无视护盾/无敌/护甲的侵蚀真伤，逐渐递增，保证 35:00 前结束战斗
 function endlessErosion(dt){
   const p=state.player; if(!p) return;
   const m=state.time/60;
@@ -3353,11 +3358,11 @@ function update(dt){
     }
     if(ph===4 && !state.finalWarned && state.time>=ENDLESS_HARD_END-10){
       state.finalWarned=true;
-      showBanner('永夜吞没即将到来','30:00 前战斗必将结束', true);
+      showBanner('永夜吞没即将到来','35:00 前战斗必将结束', true);
       Sound.play('boss');
     }
     if(state.time>=ENDLESS_HARD_END){
-      // 硬保底：30:00 到点直接结束（不再接受复活）
+      // 硬保底：35:00 到点直接结束（不再接受复活）
       state.lastHitSrc='永夜终末 · 被永夜吞没'; state.lastHitDmg=0;
       if(state.player) state.player.hp=0;
       lose();
@@ -3435,8 +3440,8 @@ function updateSpawning(dt){
   if(state.time>=state.nextWall){
     const m=state.time/50;
     state.nextWall+=Math.max(11, 22-m);
-    // 无尽模式场上已经偏挤时不再叠加敌人墙，避免怪潮堆积成无处可躲的怪墙
-    if(!(state.endless && state.time>=RUN_TIME) || state.enemies.length<softCap+20) spawnWall();
+    // 无尽模式场上已经偏挤时不再叠加敌人墙（预留墙本身的 28 只余量），避免怪潮堆积成无处可躲的怪墙
+    if(!(state.endless && state.time>=RUN_TIME) || state.enemies.length<softCap-10) spawnWall();
   }
   // 首领：一次只刷 1 只，5:00 后同时最多 2 只，7:30 后放宽到 3 只；有首领阵亡后补位
   if(state.bossSpawned){
@@ -3458,8 +3463,10 @@ function spawnWall(){
   const cx=p.x+Math.cos(ang)*450, cy=p.y+Math.sin(ang)*450;
   const px=-Math.sin(ang), py=Math.cos(ang);
   const m=state.time/60;
-  const cnt=Math.round(9+m*1.6);
+  let cnt=Math.round(9+m*1.6);
   const half=190+m*8;
+  // 无尽模式敌人墙数量封顶 28 只，避免 30 分钟后一次刷出 50~60 只把场上密度顶到 300
+  if(state.endless && state.time>=RUN_TIME) cnt=Math.min(cnt, 28);
   const types=['zombie','zombie','skeleton','ghost','wolf','slime'];
   for(let i=0;i<cnt;i++){
     const t=cnt>1?(i/(cnt-1)-0.5)*2:0;
