@@ -401,7 +401,7 @@ html.force-landscape #app #stage{flex:1 1 auto;min-height:0}
 大招</button>
       <button class="btn skill" id="btnDash" title="1 闪步：向前位移 240 像素，5 秒冷却，位移期间撞怪不掉血">1
 闪步</button>
-      <button class="btn skill" id="btnThunder" title="2 雷霆半月斩：220 半径 180 度半圆（无尽模式进化为全圆全月斩）">2
+      <button class="btn skill" id="btnThunder" title="2 雷霆半月斩：220 半径 180 度半圆，清除范围内敌弹（无尽模式进化为全圆全月斩）">2
 半月</button>
       <button class="btn skill" id="btnHeal" title="3 治疗：7 秒冷却，回复 10 点生命，每级再生额外回复 1 点，单次最高 13 点（无尽模式变为立刻回复 15 点，随后每秒 5 点持续 2 秒，共 25 点，期间受伤会打断）">3
 治疗 +10</button>
@@ -460,7 +460,7 @@ const DASH_TRAIL_DUR=1.0, DASH_TRAIL_TICK=0.5, DASH_TRAIL_DMG=5, DASH_TRAIL_HALF
 const DASH_LAND_RADIUS=140, DASH_LAND_KB=720, DASH_LAND_STUN=1.5; // 无尽闪步落点：范围 140，击退 + 麻痹控制 1.5 秒（敌人身上带金色电流）
 const DASH_LAND_RADIUS_BASIC=100, DASH_LAND_KB_BASIC=520, DASH_WRAP_DUR=0.6; // 普通/困难闪步落点：小范围轻击退 + 蓝色透明包裹
 const ESCAPE_LANE_WAVE=210, ESCAPE_LANE_CURVE=0.48, ESCAPE_LANE_HALF_W=105, ESCAPE_LANE_PUSH=190; // 逃生通道：弯曲半径 ~105px，通道内敌人被轻推向两侧 // 无尽闪步路径闪电：保留 1 秒，每 0.5 秒 5 点，最高 2 跳共 10 点
-const THUNDER_BASE=25, THUNDER_GROW=4, THUNDER_RADIUS=220, THUNDER_RADIUS_FULL=Math.round(THUNDER_RADIUS*4/3), THUNDER_HALF=Math.PI/2, THUNDER_CD=12, THUNDER_EXECUTE=0.2; // 无尽模式进化为全圆，半径扩大 1/3
+const THUNDER_BASE=25, THUNDER_GROW=4, THUNDER_RADIUS=220, THUNDER_RADIUS_FULL=Math.round(THUNDER_RADIUS*4/3), THUNDER_HALF=Math.PI/2, THUNDER_CD=13, THUNDER_EXECUTE=0.2; // 无尽模式进化为全圆，半径扩大 1/3
 const HEAL_CD=7, HEAL_BASE=10, HEAL_BASE_MAX=13, HEAL_HOT_TOTAL=25, HEAL_HOT_INIT=15, HEAL_HOT_TICKS=2, HEAL_HOT_STEP=1.0, HEAL_HOT_AMOUNT=5, REVIVE_CD=30, HEART_PICKUP_RANGE=88; // 无尽治疗：立刻回复 15，随后每秒 5 共 2 秒，合计 25；期间受到伤害会打断
 const BOSS_CAP2_T=450;        // 5:00 起首领同时最多 2 只，7:30 后放宽到 3 只
 const STREAK_MS=[10,25,50,75,100,150,200,300,400,500,750,1000];
@@ -2460,11 +2460,25 @@ function castThunder(dirAng){
       }
     }
   }
+  // 清除斩击范围内的敌弹（半月斩按 180° 扇形、全月斩按全圆），被清掉的子弹爆成金色小火花
+  let clearedBullets=0;
+  if(state.ebullets.length){
+    const keep=[];
+    for(let i=0;i<state.ebullets.length;i++){
+      const b=state.ebullets[i];
+      if(inThunderSector(b.x-p.x,b.y-p.y,0,ang,radius,half)){
+        clearedBullets++;
+        if(clearedBullets<=24) burst(b.x,b.y,'#ffe066',3,150);
+      }else keep.push(b);
+    }
+    state.ebullets=keep;
+  }
   state.effects.push({kind:'crescent',x:p.x,y:p.y,ang,r:radius,half:Math.min(half,Math.PI),ccw:true,life:0.38,dur:0.38,color:'#ffe066'});
   for(let k=-3;k<=3;k++){
     const a=ang+k*half/3;
     burst(p.x+Math.cos(a)*radius*0.42,p.y+Math.sin(a)*radius*0.42,'#fff0a0',4,160);
   }
+  if(clearedBullets>0) state.goldFlash=Math.max(state.goldFlash, 0.12);
   if(slain>0){
     // 斩击命中反馈：顿帧 + 轻微镜头震动 + 金色边缘闪光 + 斩击音效
     const ek=Math.min(1, slain/3);
@@ -5850,8 +5864,8 @@ function updateHUD(){
     ?'1 闪步（无尽强化）：位移 '+dashDistance()+' 像素，路径留下金色闪电 1 秒（每 0.5 秒 5 点伤害，最高 10 点），落点金色电磁冲击击退并麻痹范围内敌人 1.5 秒，'+DASH_CD+' 秒冷却，位移期间撞怪不掉血'
     :'1 闪步：向前位移 '+DASH_DIST+' 像素，'+DASH_CD+' 秒冷却，位移期间无敌（撞怪不掉血），落点小范围轻击退并蓝色包裹敌人；按住按钮拖动可瞄准方向，松手释放（PC 也可中键或 Shift+右键在画布拖拽）');
   setTitle(tb, end
-    ?'2 雷霆全月斩：全圆 360° 范围，半径 '+THUNDER_RADIUS_FULL+'，'+THUNDER_CD+' 秒冷却'
-    :'2 雷霆半月斩：220 半径 180 度半圆逆时针斜劈，'+THUNDER_CD+' 秒冷却；按住按钮拖动可指定方向（优先于自动选敌），松手释放（PC 也可右键在画布拖拽）');
+    ?'2 雷霆全月斩：全圆 360° 范围，半径 '+THUNDER_RADIUS_FULL+'，清除范围内敌弹，'+THUNDER_CD+' 秒冷却'
+    :'2 雷霆半月斩：220 半径 180 度半圆逆时针斜劈，清除范围内敌弹，'+THUNDER_CD+' 秒冷却；按住按钮拖动可指定方向（优先于自动选敌），松手释放（PC 也可右键在画布拖拽）');
   setTitle(mb, end
     ?'3 治疗（无尽强化）：立刻回复 '+HEAL_HOT_INIT+' 点，随后每秒 '+HEAL_HOT_AMOUNT+' 点持续 2 秒，共 '+HEAL_HOT_TOTAL+' 点（期间受伤会打断），'+HEAL_CD+' 秒冷却'
     :'3 治疗：'+HEAL_CD+' 秒冷却，回复 '+HEAL_BASE+' 点生命，每级再生额外回复 1 点（单次最高 '+HEAL_BASE_MAX+' 点）');
@@ -5928,7 +5942,7 @@ function menuHTML(){
     +'<h1 class="logo">暗夜幸存者<small>NIGHTFALL SURVIVORS</small></h1>'
     +'<p class="tag">黑潮涌入，群魔环伺。走位、拾取经验、升级三选一，撑过 <b style="color:#ffd76a">10 分钟</b> 即可通关；通关后可选择进入<b style="color:#ffd76a">无尽模式</b>，继续同一局直到倒下，并解锁主动技能强化！</p>'
     +'<div class="nickline">👤 玩家：<b>'+esc(playerNick||'未填写')+'</b><button class="nick-edit" data-act="edit-nick">修改昵称</button></div>'
-    +'<div class="newbie-notice"><b>新手推荐</b>左手 <kbd>WASD</kbd> 移动，右手用<b>鼠标</b>控制：按住 <kbd>1</kbd> 闪步 / <kbd>2</kbd> 雷霆半月斩按钮拖动可瞄准方向（显示虚线预览），松手释放；<b>拖回按钮原位松手，或长按按钮出现大叉后松手，可以取消释放（不扣冷却）</b>；快速点按按钮按原方式释放；<kbd>3</kbd> 治疗、<kbd>5</kbd> 大招。也可以在画布上右键拖动瞄准半月斩、中键或 Shift+右键拖动瞄准闪步。升级选卡弹出时，键盘需<b>连按两次</b>同一数字（如 <kbd>1</kbd><kbd>1</kbd> / <kbd>2</kbd><kbd>2</kbd> / <kbd>3</kbd><kbd>3</kbd>）确认，鼠标点击卡片一次即可。进入无尽模式后 1 / 2 / 3 技能会全面强化。</div>'
+    +'<div class="newbie-notice"><b>新手推荐</b>左手 <kbd>WASD</kbd> 移动，右手用<b>鼠标</b>点技能按钮，或者按键盘右侧<b>数字小键盘</b>的 <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>5</kbd> 键（1 闪步 / 2 雷霆半月斩 / 3 治疗 / 5 大招）。鼠标按住 <kbd>1</kbd> 闪步 / <kbd>2</kbd> 雷霆半月斩按钮拖动可瞄准方向（显示虚线预览），松手释放；<b>拖回按钮原位松手，或长按按钮出现大叉后松手，可以取消释放（不扣冷却）</b>；快速点按按钮按原方式释放。也可以在画布上右键拖动瞄准半月斩、中键或 Shift+右键拖动瞄准闪步。升级选卡弹出时，键盘需<b>连按两次</b>同一数字（如 <kbd>1</kbd><kbd>1</kbd> / <kbd>2</kbd><kbd>2</kbd> / <kbd>3</kbd><kbd>3</kbd>，小键盘数字也可）确认，鼠标点击卡片一次即可。进入无尽模式后 1 / 2 / 3 技能会全面强化。</div>'
     +'<div class="prepbar">'
     +'<span>💎 物资钻石 <b>'+meta.diamonds+'</b></span>'
     +'<span>濒死庇护 <b>正常 '+MODES.normal.reviveCd+' 秒 / 困难 '+MODES.hard.reviveCd+' 秒 1 次</b></span>'
@@ -5943,7 +5957,7 @@ function menuHTML(){
     +'<div class="newbie-notice touch-note"><b>手机横屏</b>在画面任意位置按住拖动即可移动（虚拟摇杆）；右侧圆形按钮释放 闪步 / 半月斩 / 治疗 / 大招，按住 1 / 2 按钮拖动可瞄准方向，松手释放，<b>拖回按钮原位（或长按出现大叉）松手可取消释放</b>；升级时轻点卡片两次确认（防止走位误选），重掷按钮单击即可。</div>'
     +'<div class="tips">'
     +'<span><b>WASD</b> / 方向键 移动</span><span><b>触屏</b> 按住拖动摇杆</span><span><b>1 1 / 2 2 / 3 3</b> 双击确认选卡（点卡片一次）</span>'
-    +'<span><b>1</b> 闪步 '+DASH_DIST+' 像素</span><span><b>2</b> 雷霆半月斩</span><span><b>3</b> 治疗 +10</span>'
+    +'<span><b>1</b> 闪步 '+DASH_DIST+' 像素</span><span><b>2</b> 雷霆半月斩</span><span><b>3</b> 治疗 +10</span><span><b>小键盘 1 / 2 / 3 / 5</b> 也可释放技能</span>'
     +'<span><b>无尽</b> 通关后可选进入，1 / 2 / 3 技能强化</span>'
     +'<span><b>Esc / P / 空格</b> 暂停</span><span><b>5</b> 终极大招（不到万不得已不要用）</span><span><b>Enter</b> 快速开始</span>'
     +'</div></div>';
@@ -5962,7 +5976,7 @@ function clearHTML(){
     +'<p class="tag">是否进入<b style="color:#ffd76a">无尽模式</b>？选择后会接着当前这一局继续战斗，直到倒下为止。</p>'
     +'<div class="result">'
     +'<div class="rrow"><span>无尽强化 · 1 闪步</span><b>位移加长约 4 个身位 + 金色路径闪电（保留 1 秒，每 0.5 秒 5 点，最高 10 点）+ 落点金色电磁冲击（击退并麻痹敌人 1.5 秒，金色电流）</b></div>'
-    +'<div class="rrow"><span>无尽强化 · 2 技能</span><b>进化为雷霆全月斩：全圆 360°，半径 '+THUNDER_RADIUS_FULL+'（+1/3）</b></div>'
+    +'<div class="rrow"><span>无尽强化 · 2 技能</span><b>进化为雷霆全月斩：全圆 360°，半径 '+THUNDER_RADIUS_FULL+'（+1/3），并清除全圆范围内敌弹</b></div>'
     +'<div class="rrow"><span>无尽强化 · 3 治疗</span><b>立刻回复 15 点，随后每秒 5 点持续 2 秒，共 25 点（期间受到伤害会打断）</b></div>'
     +'<div class="rrow"><span>无尽模式</span><b>难度持续增长，每 3 分钟环形合围，直到倒下</b></div>'
     +'</div>'
