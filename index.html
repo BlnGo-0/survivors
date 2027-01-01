@@ -1374,26 +1374,26 @@ function spawnPoint(){
   return {x:p.x+Math.cos(a)*d, y:p.y+Math.sin(a)*d};
 }
 // ---------- 无尽阶段（10:00 进入无尽后） ----------
-const ENDLESS_HARD_END=2100;      // 35:00 永夜吞没：无尽模式强制结束
-const ENDLESS_EROSION_START=1800; // 30:00 永夜终末：开始受到无视护盾/无敌的侵蚀真伤
-function endlessErosionRate(m){ return m<30?0:Math.min(2.5, 0.5+(m-30)*0.4); } // 每秒扣除最大生命百分比：30:00 0.5%/s → 35:00 2.5%/s（每分钟 +0.4%/s）
+const ENDLESS_HARD_END=1500;      // 25:00 永夜吞没：无尽模式强制结束
+const ENDLESS_EROSION_START=1200; // 20:00 永夜终末：开始受到无视护盾/无敌的侵蚀真伤
+function endlessErosionRate(m){ return m<20?0:Math.min(2.5, 0.5+(m-20)*0.4); } // 每秒扣除最大生命百分比：20:00 0.5%/s → 25:00 2.5%/s（每分钟 +0.4%/s）
 const ENDLESS_PHASES=[
   {key:'a', name:'无尽模式', range:'10:00–14:00', end:840,  sub:'经验 ×1.5、金卡保底，快速补齐满级觉醒'},
   {key:'b', name:'追击阶段', range:'14:00–16:00', end:960,  sub:'怪潮提速合围，边跑边杀，保持移动！'},
   {key:'c', name:'终局阶段', range:'16:00–18:00', end:1080, sub:'黑暗压顶：精英与首领成群，撑住！'},
-  {key:'d', name:'永夜崩坏', range:'18:00–30:00', end:1800, sub:'难度持续攀升，坚持到 30:00 终末阶段'},
-  {key:'e', name:'永夜终末', range:'30:00–35:00', end:0,    sub:'永夜侵蚀无视护盾与无敌，35:00 前必被吞没'},
+  {key:'d', name:'永夜崩坏', range:'18:00–20:00', end:1200, sub:'难度持续攀升，坚持到 20:00 终末阶段'},
+  {key:'e', name:'永夜终末', range:'20:00–25:00', end:0,    sub:'永夜侵蚀无视护盾与无敌，25:00 前必被吞没'},
 ];
 function endlessPhaseIdx(){
   const t=state.time;
-  return t<840?0:(t<960?1:(t<1080?2:(t<1800?3:4)));
+  return t<840?0:(t<960?1:(t<1080?2:(t<1200?3:4)));
 }
 // 无尽血量指数 E(m)：10 分钟=0（8.2×），10~14 缓涨，14~16 追击，16~18 终局，18 后指数加速
 function endlessHpE(m){
   if(m<=14){ return 0.075*(m-10); }
   if(m<=16){ const x=m-14; return 0.30+0.075*x+0.0425*x*x; }
   if(m<=18){ const x=m-16; return 0.535+0.16*x+0.09*x*x; }
-  const s=Math.min(12,m-18), k=0.33; // 30:00 后封顶；30~35 靠伤害档位与永夜侵蚀收尾
+  const s=Math.min(12,m-18), k=0.33; // 曲线在 30:00 封顶（本版 25:00 结束，不会触及）
   return 1.035+(0.34/k)*(Math.exp(k*s)-1);
 }
 function endlessGrow(m){ return Math.exp(endlessHpE(Math.max(10,m))); }
@@ -1407,17 +1407,16 @@ function hpMul(){
   const x=Math.min(m,10)-8;
   return (5.768+1.316*x-0.05*x*x)*mode.hpMul;
 }
-// 无尽伤害倍率：每 5 分钟一档（10~15 1.65× / 15~20 1.85× / 20~25 2.40× / 25~30 3.0×）；
-// 30:00 起到 35:00 从 6.0× 线性涨到 11.0×（每分钟 +1.0×）。单次受伤仍受 45% 最大生命上限保护。
+// 无尽伤害倍率：进入无尽头 5 分钟与 10 分钟常规强度相同（1.65×）；之后每 5 分钟增强一档：
+// 15~20 分钟 3.0×，20~25 分钟 6.0×（配合 20:00 起的永夜侵蚀，平均死亡落在 20 分钟前后）。
+// 单次受伤仍受 45% 最大生命上限保护。
 function dmgMul(){
   const m=state.time/60, mode=curMode();
   if(state.endless && state.time>=RUN_TIME){
     let base;
     if(m<15) base=1.65;
-    else if(m<20) base=1.85;
-    else if(m<25) base=2.40;
-    else if(m<30) base=3.00;
-    else base=Math.min(11.0, 6.0+(m-30));
+    else if(m<20) base=3.00;
+    else base=6.00;
     return base*mode.dmgMul;
   }
   return (1+0.065*m)*mode.dmgMul;
@@ -1519,9 +1518,8 @@ function endlessDensityCap(m){
   if(m<16) return 114+(m-14)*9;           // 14:00 114 → 16:00 132
   if(m<18) return 132+(m-16)*9;           // 16:00 132 → 18:00 150（15~18 分钟目标 50~150 只）
   if(m<22) return 150+(m-18)*5;           // 18:00 150 → 22:00 170（18 分钟后适量增加）
-  if(m<26) return 170+(m-22)*5;           // 22:00 170 → 26:00 190
-  if(m<30) return 190+(m-26)*5;           // 26:00 190 → 30:00 210
-  return 210+Math.min(5,m-30)*2;          // 30:00 210 → 35:00 220
+  if(m<25) return 170+(m-22)*5;           // 22:00 170 → 25:00 185
+  return 185;
 }
 function softMaxEnemies(){
   return (state.endless && state.time>=RUN_TIME)?Math.min(modeMaxEnemies(), Math.round(endlessDensityCap(state.time/60))):modeMaxEnemies();
@@ -3078,7 +3076,7 @@ function fireWeapon(w){
   else if(w.id==='quake') fireQuake(w);
 }
 
-// 永夜终末（30:00 起）：无视护盾/无敌/护甲的侵蚀真伤，逐渐递增，保证 35:00 前结束战斗
+// 永夜终末（20:00 起）：无视护盾/无敌/护甲的侵蚀真伤，逐渐递增，保证 25:00 前结束战斗
 function endlessErosion(dt){
   const p=state.player; if(!p) return;
   const m=state.time/60;
@@ -3358,11 +3356,11 @@ function update(dt){
     }
     if(ph===4 && !state.finalWarned && state.time>=ENDLESS_HARD_END-10){
       state.finalWarned=true;
-      showBanner('永夜吞没即将到来','35:00 前战斗必将结束', true);
+      showBanner('永夜吞没即将到来','25:00 前战斗必将结束', true);
       Sound.play('boss');
     }
     if(state.time>=ENDLESS_HARD_END){
-      // 硬保底：35:00 到点直接结束（不再接受复活）
+      // 硬保底：25:00 到点直接结束（不再接受复活）
       state.lastHitSrc='永夜终末 · 被永夜吞没'; state.lastHitDmg=0;
       if(state.player) state.player.hp=0;
       lose();
